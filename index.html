@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101820" />
+    <meta name="description" content="Um simulador 3D de eletrônica com oficina interativa." />
+    <title>Eletro — Oficina de eletrônica</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="Oficina 3D de eletrônica"></canvas>
+      <div class="vignette"></div>
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">E</span><div><strong>ELETRO</strong><small>SIMULADOR DE OFICINA</small></div></div>
+        <div class="top-stats"><span>OFICINA <b>01</b></span><span>CRÉDITOS <b id="credits">R$ 250,00</b></span></div>
+      </header>
+      <main class="interface">
+        <section class="welcome-panel">
+          <p class="eyebrow">SEU PRIMEIRO LABORATÓRIO</p>
+          <h1>Uma bancada.<br /><em>Possibilidades infinitas.</em></h1>
+          <p class="intro">Explore a oficina, conheça os componentes e comece a montar seus primeiros circuitos.</p>
+          <div class="quick-actions">
+            <button class="primary" id="open-inventory">Abrir inventário <span>↗</span></button>
+            <button class="secondary" id="focus-bench">Ver bancada</button>
+          </div>
+        </section>
+        <section class="component-card" id="component-card">
+          <div class="card-top"><span class="status-dot"></span><span>COMPONENTE EM DESTAQUE</span><button id="close-card" aria-label="Fechar">×</button></div>
+          <div class="component-visual" id="component-visual"><div class="resistor-illustration"><i></i><b></b><i></i></div></div>
+          <div class="component-info"><div><h2 id="component-name">Resistor axial</h2><p id="component-subtitle">Componente passivo · THT</p></div><span class="part-code" id="component-code">R-220</span></div>
+          <div class="spec-grid" id="component-specs"><div><small>RESISTÊNCIA</small><b>220 Ω</b></div><div><small>TOLERÂNCIA</small><b>±5%</b></div><div><small>POTÊNCIA</small><b>¼ W</b></div></div>
+          <button class="card-action" id="inspect-component">Inspecionar componente <span>→</span></button>
+        </section>
+        <section class="bottom-hint"><span class="hint-key">ARRASTE</span> para girar a câmera <span class="hint-separator">·</span> <span class="hint-key">RODA</span> para aproximar</section>
+      </main>
+      <aside class="inventory-drawer" id="inventory-drawer" aria-hidden="true">
+        <div class="drawer-head"><div><p class="eyebrow">GERENCIAMENTO</p><h2>Inventário</h2></div><button id="close-inventory" aria-label="Fechar inventário">×</button></div>
+        <p class="drawer-copy">Componentes disponíveis na sua oficina.</p>
+        <div class="inventory-list" id="inventory-list"></div>
+        <div class="drawer-footer"><span>VALOR ESTIMADO</span><strong>R$ 18,40</strong></div>
+      </aside>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
