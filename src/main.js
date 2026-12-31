@@ -207,9 +207,9 @@ COMPONENTS.slice(0, 24).forEach((definition, index) => {
 let selectedComponent = COMPONENTS[0];
 let missionStep = 0;
 const missionSteps = [
-  { title: 'Primeiro reconhecimento', copy: 'Selecione um resistor no inventário.', test: item => /resistor/i.test(item.name + ' ' + item.family) },
-  { title: 'Conhecendo a capacitância', copy: 'Agora selecione um capacitor.', test: item => /capacitor/i.test(item.name + ' ' + item.family) },
-  { title: 'Identificando semicondutores', copy: 'Por último, selecione um diodo ou transistor.', test: item => /diodo|semicondutor|transistor/i.test(item.family) }
+  { title: 'Rádio portátil sem áudio', copy: 'Etapa 1/3 · Arraste um resistor para a protoboard.', test: item => /resistor/i.test(item.name + ' ' + item.family) },
+  { title: 'Filtro de alimentação', copy: 'Etapa 2/3 · Instale um capacitor na protoboard.', test: item => /capacitor/i.test(item.name + ' ' + item.family) },
+  { title: 'Proteção do circuito', copy: 'Etapa 3/3 · Instale um diodo ou transistor.', test: item => /diodo|semicondutor|transistor/i.test(item.family) }
 ];
 function updateMission(item) {
   const step = missionSteps[missionStep];
@@ -221,8 +221,8 @@ function updateMission(item) {
   const progress = document.querySelector('#mission-progress');
   const stepLabel = document.querySelector('#mission-step');
   if (missionStep >= missionSteps.length) {
-    title.textContent = 'Treinamento concluído';
-    copy.textContent = 'Você identificou três famílias de componentes. Explore o catálogo livremente.';
+    title.textContent = 'Reparo concluído';
+    copy.textContent = 'Componentes instalados. O teste elétrico será uma próxima etapa da oficina.';
     stepLabel.textContent = '3 DE 3 · CONCLUÍDO';
     progress.style.width = '100%';
     panel.classList.add('mission-complete');
@@ -251,7 +251,7 @@ function updatePreviewModel(definition) {
 }
 function selectComponent(definition, countForMission = true) {
   updatePreviewModel(definition);
-  if (countForMission) updateMission(definition);
+  if (countForMission) { /* Selection alone does not advance a repair. */ }
   selectedComponent = definition;
   document.querySelector('#component-name').textContent = definition.name;
   document.querySelector('#component-subtitle').textContent = definition.family + ' · ' + definition.package;
@@ -329,9 +329,8 @@ function updatePlayer(delta){
   const nx=THREE.MathUtils.clamp(camera.position.x+dx,worldBounds.minX,worldBounds.maxX);
   const nz=THREE.MathUtils.clamp(camera.position.z+dz,worldBounds.minZ,worldBounds.maxZ);
   // Keep the player out of the workbench body and fixed wall.
-  const nearBench=Math.abs(nx)<3.35 && nz>-1.72 && nz<1.72;
-  if(!nearBench){camera.position.x=nx;camera.position.z=nz;}
-  else if(Math.abs(camera.position.x)>=3.35 || camera.position.z<=-1.72 || camera.position.z>=1.72){camera.position.x=nx;camera.position.z=nz;}
+  const insideBench=Math.abs(nx)<3.35 && nz>-1.72 && nz<1.72;
+  if(!insideBench){camera.position.x=nx;camera.position.z=nz;}
 }
 const placedComponents=[];
 let dragDefinition=null,draggingInventory=false;
@@ -361,7 +360,7 @@ document.addEventListener('pointerup',e=>{
     showToast('Solte a peça sobre a área da protoboard');return;
   }
   const model=createComponentModel(def);model.position.set(point.x,1.91,point.z);model.scale.setScalar(.7);scene.add(model);
-  placedComponents.push(model);selectComponent(def);showToast(def.name+' colocado na bancada');
+  placedComponents.push(model);selectComponent(def,false);updateMission(def);showToast(def.name+' colocado na bancada');
 });
 const inventory = COMPONENTS;
 const list = document.querySelector('#inventory-list');
