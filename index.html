@@ -36,9 +36,15 @@
       </main>
       <aside class="inventory-drawer" id="inventory-drawer" aria-hidden="true">
         <div class="drawer-head"><div><p class="eyebrow">GERENCIAMENTO</p><h2>Inventário</h2></div><button id="close-inventory" aria-label="Fechar inventário">×</button></div>
-        <p class="drawer-copy">Componentes disponíveis na sua oficina.</p>
+        <p class="drawer-copy" id="inventory-count">Catálogo de componentes</p>
+        <div class="inventory-controls">
+          <input id="inventory-search" type="search" placeholder="Buscar por nome, valor ou código..." autocomplete="off" />
+          <select id="inventory-family" aria-label="Filtrar categoria">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
         <div class="inventory-list" id="inventory-list"></div>
-        <div class="drawer-footer"><span>VALOR ESTIMADO</span><strong>R$ 18,40</strong></div>
+        <div class="drawer-footer"><span>CATÁLOGO DE COMPONENTES</span><strong>3D + FICHAS</strong></div>
       </aside>
       <div class="toast" id="toast" role="status"></div>
     </div>
