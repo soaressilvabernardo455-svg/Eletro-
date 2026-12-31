@@ -264,54 +264,105 @@ function selectComponent(definition, countForMission = true) {
 }
 selectComponent(selectedComponent, false);
 
-// Camera orbit controls without an extra dependency.
-let dragging = false, lastX = 0, lastY = 0;
-let theta = Math.atan2(camera.position.x, camera.position.z);
-let phi = Math.acos(camera.position.y / camera.position.length());
-let radius = camera.position.length();
-const target = new THREE.Vector3(0, 1.4, -0.5);
-function updateCamera() {
-  phi = THREE.MathUtils.clamp(phi, 0.22, 1.35);
-  radius = THREE.MathUtils.clamp(radius, 5.5, 16);
-  camera.position.set(
-    target.x + radius * Math.sin(phi) * Math.sin(theta),
-    target.y + radius * Math.cos(phi),
-    target.z + radius * Math.sin(phi) * Math.cos(theta)
-  );
-  camera.lookAt(target);
+// First-person workshop controls: the player stands on the floor at eye height.
+camera.position.set(0, 1.68, 5.65);
+let yaw = 0;
+let pitch = -0.12;
+camera.rotation.order = 'YXZ';
+const keys = new Set();
+const player = { speed: 3.2, radius: 0.28 };
+const worldBounds = { minX: -7.3, maxX: 7.3, minZ: -5.3, maxZ: 9.5 };
+function applyLook(dx, dy) {
+  yaw -= dx * 0.0025;
+  pitch = THREE.MathUtils.clamp(pitch - dy * 0.002, -1.05, 0.75);
+  camera.rotation.set(pitch, yaw, 0, 'YXZ');
 }
-canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => {
-  if (!dragging) return;
-  theta -= (e.clientX - lastX) * 0.006;
-  phi -= (e.clientY - lastY) * 0.004;
-  lastX = e.clientX; lastY = e.clientY; updateCamera();
-});
-let pointerDownAt = { x: 0, y: 0 };
-canvas.addEventListener('pointerdown', e => { pointerDownAt = { x: e.clientX, y: e.clientY }; });
-canvas.addEventListener('pointerup', e => {
-  dragging = false;
-  if (Math.hypot(e.clientX - pointerDownAt.x, e.clientY - pointerDownAt.y) > 6) return;
-  const bounds = canvas.getBoundingClientRect();
-  const pointer = new THREE.Vector2(
-    ((e.clientX - bounds.left) / bounds.width) * 2 - 1,
-    -((e.clientY - bounds.top) / bounds.height) * 2 + 1
-  );
-  const raycaster = new THREE.Raycaster();
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(componentModels, true)[0];
-  if (!hit) return;
-  let object = hit.object;
-  while (object && !object.userData.componentId) object = object.parent;
-  if (object?.userData.componentDefinition) {
-    selectComponent(object.userData.componentDefinition);
-    showToast('Selecionado: ' + object.userData.componentDefinition.name);
+let lookPointer = null;
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && !document.pointerLockElement) {
+    lookPointer = { id:e.pointerId, x:e.clientX, y:e.clientY };
+    canvas.setPointerCapture(e.pointerId);
   }
 });
-canvas.addEventListener('pointercancel', () => dragging = false);
-canvas.addEventListener('wheel', e => { radius += e.deltaY * 0.008; updateCamera(); }, { passive: true });
-updateCamera();
-
+canvas.addEventListener('pointermove', e => {
+  if (document.pointerLockElement) return;
+  if (!lookPointer || lookPointer.id !== e.pointerId) return;
+  applyLook(e.clientX-lookPointer.x, e.clientY-lookPointer.y);
+  lookPointer.x=e.clientX; lookPointer.y=e.clientY;
+});
+canvas.addEventListener('pointerup', e => { if (lookPointer?.id===e.pointerId) lookPointer=null; });
+canvas.addEventListener('pointercancel', () => lookPointer=null);
+canvas.addEventListener('click', () => {
+  if (innerWidth > 760 && !document.pointerLockElement) canvas.requestPointerLock?.();
+});
+document.addEventListener('mousemove', e => {
+  if (document.pointerLockElement === canvas) applyLook(e.movementX,e.movementY);
+});
+document.addEventListener('pointerlockchange', () => {
+  document.querySelector('#crosshair').classList.toggle('active', document.pointerLockElement===canvas);
+});
+window.addEventListener('keydown', e => {
+  if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase())) { keys.add(e.key.toLowerCase()); if (e.key.startsWith('Arrow')) e.preventDefault(); }
+});
+window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());
+const touchPad=document.querySelector('#touch-pad');
+const touchKnob=document.querySelector('#touch-knob');
+let touchVector={x:0,y:0}, touchId=null;
+touchPad.addEventListener('pointerdown',e=>{touchId=e.pointerId;touchPad.setPointerCapture(e.pointerId);moveTouch(e);});
+function moveTouch(e){
+  const r=touchPad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.32,len=Math.hypot(dx,dy)||1;
+  if(len>max){dx=dx/len*max;dy=dy/len*max;}
+  touchVector={x:dx/max,y:dy/max};touchKnob.style.transform=`translate(${dx}px,${dy}px)`;
+}
+touchPad.addEventListener('pointermove',e=>{if(e.pointerId===touchId)moveTouch(e);});
+function resetTouch(){touchId=null;touchVector={x:0,y:0};touchKnob.style.transform='translate(0,0)';}
+touchPad.addEventListener('pointerup',resetTouch);touchPad.addEventListener('pointercancel',resetTouch);
+function updatePlayer(delta){
+  const forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)-touchVector.y;
+  const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+touchVector.x;
+  const length=Math.hypot(forward,side);if(!length)return;
+  const f=forward/Math.max(1,length),s=side/Math.max(1,length),speed=player.speed*delta;
+  const dx=(Math.sin(yaw)*(-f)+Math.cos(yaw)*s)*speed;
+  const dz=(Math.cos(yaw)*f+Math.sin(yaw)*s)*speed;
+  const nx=THREE.MathUtils.clamp(camera.position.x+dx,worldBounds.minX,worldBounds.maxX);
+  const nz=THREE.MathUtils.clamp(camera.position.z+dz,worldBounds.minZ,worldBounds.maxZ);
+  // Keep the player out of the workbench body and fixed wall.
+  const nearBench=Math.abs(nx)<3.35 && nz>-1.72 && nz<1.72;
+  if(!nearBench){camera.position.x=nx;camera.position.z=nz;}
+  else if(Math.abs(camera.position.x)>=3.35 || camera.position.z<=-1.72 || camera.position.z>=1.72){camera.position.x=nx;camera.position.z=nz;}
+}
+const placedComponents=[];
+let dragDefinition=null,draggingInventory=false;
+const dragGhost=document.querySelector('#drag-ghost');
+function startInventoryDrag(definition,e){
+  dragDefinition=definition;draggingInventory=false;
+  dragGhost.textContent=definition.name;dragGhost.classList.add('visible');
+  dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px';
+}
+document.addEventListener('pointermove',e=>{
+  if(!dragDefinition)return;
+  if(Math.hypot(e.movementX||0,e.movementY||0)>1)draggingInventory=true;
+  dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px';
+});
+document.addEventListener('pointerup',e=>{
+  if(!dragDefinition)return;
+  const def=dragDefinition,wasDrag=draggingInventory;
+  dragDefinition=null;dragGhost.classList.remove('visible');
+  if(!wasDrag)return;
+  const r=canvas.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  const pointer=new THREE.Vector2((e.clientX/r.width)*2-1,-(e.clientY/r.height)*2+1);
+  const ray=new THREE.Raycaster();ray.setFromCamera(pointer,camera);
+  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.84);
+  const point=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,point))return;
+  if(point.x < -1.8 || point.x > 1.0 || point.z < -1.45 || point.z > 0.48){
+    showToast('Solte a peça sobre a área da protoboard');return;
+  }
+  const model=createComponentModel(def);model.position.set(point.x,1.91,point.z);model.scale.setScalar(.7);scene.add(model);
+  placedComponents.push(model);selectComponent(def);showToast(def.name+' colocado na bancada');
+});
 const inventory = COMPONENTS;
 const list = document.querySelector('#inventory-list');
 const searchInput = document.querySelector('#inventory-search');
@@ -335,7 +386,9 @@ function renderInventory() {
       <span class="item-qty"><b>${item.qty > 0 ? item.qty + '×' : 'CATÁLOGO'}</b><small>${item.price}</small></span>
     </button>`).join('');
   list.querySelectorAll('[data-component-id]').forEach(button => {
+    button.addEventListener('pointerdown', e => { const def=inventory.find(item=>item.id===button.dataset.componentId); if(def) startInventoryDrag(def,e); });
     button.addEventListener('click', () => {
+      if(draggingInventory)return;
       const definition = inventory.find(item => item.id === button.dataset.componentId);
       if (definition) {
         selectComponent(definition);
@@ -354,7 +407,7 @@ function openDrawer() { drawer.classList.add('open'); drawer.setAttribute('aria-
 function closeDrawer() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
 document.querySelector('#open-inventory').addEventListener('click', openDrawer);
 document.querySelector('#close-inventory').addEventListener('click', closeDrawer);
-document.querySelector('#focus-bench').addEventListener('click', () => { target.set(0, 1.4, 0); radius = 8.5; theta = 0.55; phi = 0.9; updateCamera(); document.querySelector('.welcome-panel').classList.add('welcome-dismissed'); document.querySelector('#mission-panel').classList.add('mission-visible'); showToast('Turno iniciado'); });
+document.querySelector('#focus-bench').addEventListener('click', () => { document.querySelector('.welcome-panel').classList.add('welcome-dismissed'); document.querySelector('#mission-panel').classList.add('mission-visible'); document.querySelector('#touch-pad').classList.add('active'); showToast('Serviço iniciado · aproxime-se da bancada'); });
 document.querySelector('#close-card').addEventListener('click', () => document.querySelector('#component-card').classList.toggle('minimized'));
 document.querySelector('#inspect-component').addEventListener('click', () => showToast(selectedComponent.note));
 function showToast(message) {
@@ -372,8 +425,11 @@ window.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'i') openDrawer();
 });
 
-function animate() {
+let previousFrame=performance.now();
+function animate(now=performance.now()) {
   requestAnimationFrame(animate);
+  const delta=Math.min((now-previousFrame)/1000,.05);previousFrame=now;
+  updatePlayer(delta);
   resistor.rotation.y += 0.0015;
   if (previewModel) previewModel.rotation.y += 0.002;
   componentModels.forEach(model => { if (model.userData.componentId === selectedComponent.id) model.rotation.y += 0.0008; });
