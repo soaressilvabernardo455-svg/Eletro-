@@ -210,10 +210,7 @@ function updatePreviewModel(definition) {
     scene.remove(previewModel);
     previewModel.traverse(child => {
       if (child.geometry) child.geometry.dispose();
-      if (child.material) {
-        if (Array.isArray(child.material)) child.material.forEach(material => material.dispose());
-        else child.material.dispose();
-      }
+      if (child.material?.map) child.material.map.dispose();
     });
   }
   previewModel = createComponentModel(definition);
