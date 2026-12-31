@@ -8,9 +8,12 @@ Projeto independente de um simulador 3D de eletrônica. O objetivo é construir 
 
 - Cena 3D de oficina com iluminação, sombras, bancada, prateleiras e ferramentas cenográficas.
 - Protoboard 3D inicial com matriz de furos visíveis.
-- Modelos iniciais de resistor axial, capacitor eletrolítico e transistor TO-92.
+- Catálogo inicial com 16 modelos 3D selecionáveis: resistor, capacitores eletrolítico e cerâmico, LED, diodo 1N4007, transistores TO-92 e TO-220, CI DIP-8, botão tátil, potenciômetro, buzzer, fusível, indutor, cristal e relé.
+- Modelos com corpos, terminais, faixas, topo estampado, abas metálicas e outros detalhes visuais característicos dos encapsulamentos.
+- Fichas de componente com família, encapsulamento, identificador, valores e observações técnicas.
+- Seleção de componentes clicando nos modelos 3D ou no inventário; a ficha acompanha a seleção.
+- Inventário demonstrativo ligado ao catálogo, com quantidades e preços ilustrativos.
 - Câmera com rotação por arraste e zoom pela roda do mouse ou gesto equivalente.
-- Painel de componente e inventário demonstrativo.
 - Interface adaptável a telas menores.
 
 > Esta versão é uma fundação visual e interativa. A simulação elétrica real, a conectividade da protoboard e o editor de circuitos ainda serão implementados; não são simulados nesta etapa.
@@ -39,7 +42,7 @@ O protótipo usa Three.js com Vite para permitir iteração rápida e execução
 
 1. **Fundação 3D:** navegação, seleção de objetos, colisões simples e oficina modular.
 2. **Biblioteca de componentes:** catálogo orientado a dados, dimensões físicas, encapsulamentos, terminais e especificações elétricas.
-3. **Montagem:** protoboard com conectividade elétrica real, fios e editor de esquemas.
+3. **Montagem:** protoboard com conectividade elétrica real, fios e editor de esquemas. Os furos visíveis atuais ainda são apenas geometria visual.
 4. **Simulação:** análise de circuitos DC/AC, componentes não lineares e instrumentos virtuais.
 5. **Reparo:** equipamentos de clientes, diagnóstico por medições e substituição de peças.
 6. **Economia:** fornecedores, estoque, orçamento, clientes, reputação e evolução da oficina.
