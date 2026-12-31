@@ -196,7 +196,95 @@ function regulator(g) {
   to220(g);
   box(g, [0.23, 0.13, 0.018], M('#c4cacc', 0.28, 0.75), [0, 0.1, 0.073]);
 }
-const builders = { resistor, electrolytic, ceramicCap, ledRed: g => led(g, '#d93436'), diode, to92, to220, dip8, tactile, potentiometer, buzzer, fuse, inductor, crystal, relay, thermistor, ldr, ultrasonic, esp32, dip4, sevenSegment, terminalBlock, regulator };
+function resistorBands(g, bands, bodyColor = '#d8c59b') {
+  cyl(g, 0.085, 0.48, M(bodyColor, 0.48), [0, 0.02, 0], [Math.PI / 2, 0, 0]);
+  for (const z of [-0.36, 0.36]) cyl(g, 0.012, 0.28, lead, [0, 0.02, z], [Math.PI / 2, 0, 0], 10);
+  bands.forEach((color, i) => cyl(g, 0.087, 0.035, M(color), [0, 0.02, -0.17 + i * (0.34 / Math.max(1, bands.length - 1))], [Math.PI / 2, 0, 0]));
+}
+function electrolyticVariant(g, color = '#263e58', scale = 1) {
+  const part = new THREE.Group(); electrolytic(part); part.scale.setScalar(scale);
+  part.children.forEach(child => { if (child.material?.color) child.material = child.material.clone(); });
+  part.children[0].material = M(color, 0.3);
+  g.add(part);
+}
+function ceramicVariant(g, color = '#c9a65f') {
+  box(g, [0.22, 0.19, 0.12], M(color), [0, 0.04, 0]);
+  for (const x of [-0.055, 0.055]) pin(g, x, 0, 0.22, -0.12);
+  box(g, [0.12, 0.012, 0.012], M('#e8d6a7'), [0, 0.145, 0.066]);
+}
+function dipPackage(g, pins = 14) {
+  const rows = Math.ceil(pins / 2);
+  box(g, [0.62, 0.18, rows * 0.09 + 0.12], epoxy, [0, 0.07, 0]);
+  cyl(g, 0.06, 0.012, M('#080b0d'), [-0.23, 0.166, -rows * 0.045 + 0.045]);
+  for (let i = 0; i < rows; i++) for (const x of [-0.225, 0.225]) {
+    box(g, [0.045, 0.035, 0.13], lead, [x, -0.015, -rows * 0.045 + i * 0.09]);
+  }
+}
+function relay12(g) { relay(g); box(g, [0.18, 0.035, 0.035], M('#d6d8d4'), [0, 0.245, 0.18]); }
+function dhtSensor(g) {
+  box(g, [0.34, 0.45, 0.22], M('#e5e8e2'), [0, 0.08, 0]);
+  for (let i = -2; i <= 2; i++) box(g, [0.025, 0.22, 0.015], M('#a6b1ad'), [i * 0.055, 0.08, 0.116]);
+  for (let x of [-0.1, 0, 0.1]) pin(g, x, 0, 0.2, -0.2);
+}
+function pirSensor(g) {
+  box(g, [0.48, 0.14, 0.36], pcb, [0, 0.03, 0]);
+  const dome = mesh(new THREE.SphereGeometry(0.18, 24, 16), M('#dce4e2', 0.18, 0), g, [0, 0.17, 0]);
+  dome.scale.set(1.25, 0.8, 1.0);
+  for (let x of [-0.13, 0, 0.13]) pin(g, x, 0.14, 0.2, -0.1);
+}
+function hallSensor(g) {
+  box(g, [0.3, 0.27, 0.18], M('#20272b'), [0, 0.08, 0]);
+  for (const x of [-0.08, 0, 0.08]) pin(g, x, 0, 0.25, -0.12);
+}
+function pushLed(g, color) { led(g, color); }
+const builders = {
+  resistor, electrolytic, ceramicCap, ledRed: g => led(g, '#d93436'), diode, to92, to220, dip8, tactile,
+  potentiometer, buzzer, fuse, inductor, crystal, relay, thermistor, ldr, ultrasonic, esp32, dip4,
+  sevenSegment, terminalBlock, regulator,
+  resistor1k: g => resistorBands(g, ['#8c4b2d','#a52a2a','#b52d32','#c6a34b']),
+  resistor10k: g => resistorBands(g, ['#a52a2a','#b52d32','#b52d32','#c6a34b']),
+  resistor100k: g => resistorBands(g, ['#8b5b35','#b52d32','#b52d32','#c6a34b']),
+  resistor1m: g => resistorBands(g, ['#8b5b35','#202020','#b52d32','#c6a34b']),
+  resistor470: g => resistorBands(g, ['#c6a34b','#8b5b35','#b52d32','#c6a34b']),
+  resistor330: g => resistorBands(g, ['#d87935','#b52d32','#b52d32','#c6a34b']),
+  resistor100: g => resistorBands(g, ['#8b5b35','#202020','#b52d32','#c6a34b']),
+  resistor1r: g => resistorBands(g, ['#8b5b35','#202020','#c6a34b','#c6a34b']),
+  cap10u: g => electrolyticVariant(g, '#273d62', 0.78),
+  cap47u: g => electrolyticVariant(g, '#254a39', 0.86),
+  cap220u: g => electrolyticVariant(g, '#3b344f', 1.08),
+  cap470u: g => electrolyticVariant(g, '#283b4a', 1.18),
+  cap1000u: g => electrolyticVariant(g, '#263e58', 1.32),
+  ceramic1n: g => ceramicVariant(g, '#c9a65f'),
+  ceramic10n: g => ceramicVariant(g, '#b7a36b'),
+  ceramic1u: g => ceramicVariant(g, '#d2b46e'),
+  ledBlue: g => pushLed(g, '#3285e6'),
+  ledGreen: g => pushLed(g, '#42b96a'),
+  ledYellow: g => pushLed(g, '#e7c744'),
+  ledWhite: g => pushLed(g, '#e5e8dc'),
+  ledRgb: g => { led(g, '#d93436'); },
+  diode4148: g => diode(g),
+  schottky: g => diode(g),
+  zener: g => diode(g),
+  transistorPnp: g => to92(g),
+  transistorDarlington: g => to92(g),
+  mosfetLogic: g => to220(g),
+  mosfetN: g => to220(g),
+  dip14: g => dipPackage(g, 14),
+  dip16: g => dipPackage(g, 16),
+  tactileRed: g => tactile(g),
+  tactileBlue: g => tactile(g),
+  tactileGreen: g => tactile(g),
+  pot100k: g => potentiometer(g),
+  pot1k: g => potentiometer(g),
+  trimpot: g => { box(g, [0.28,0.22,0.24], M('#176b50'), [0,0.05,0]); cyl(g,0.06,0.06,silver,[0,0.19,0]); for (const x of [-0.09,0,0.09]) pin(g,x,0,0.18,-0.1); },
+  buzzerPassive: g => buzzer(g),
+  fuse1a: g => fuse(g),
+  fuse2a: g => fuse(g),
+  crystal8m: g => crystal(g),
+  crystal12m: g => crystal(g),
+  crystal20m: g => crystal(g),
+  relay12, dhtSensor, pirSensor, hallSensor
+};
 
 export const COMPONENTS = [
   { id:'R-220', name:'Resistor axial 220 Ω', family:'Passivo · THT', value:'220 Ω', specs:[['RESISTÊNCIA','220 Ω'],['TOLERÂNCIA','±5%'],['POTÊNCIA','¼ W']], package:'Axial DIN0207', note:'Limita corrente e divide tensão. Modelo de 4 faixas.', price:'R$ 0,08', qty:12, builder:'resistor' },
@@ -224,6 +312,97 @@ export const COMPONENTS = [
   { id:'REG-7805', name:'Regulador linear 7805', family:'Gerenciamento de energia · TO-220', value:'5 V fixos', specs:[['SAÍDA','5 V'],['TIPO','Linear positivo'],['ENCAPSULAMENTO','TO-220']], package:'TO-220', note:'Regulador linear; dissipação depende da diferença entre entrada e saída e da corrente.', price:'R$ 1,10', qty:1, builder:'regulator' },
   { id:'K-5V', name:'Relé eletromecânico 5 V', family:'Eletromecânico · Relé', value:'Bobina 5 V', specs:[['BOBINA','5 V DC'],['CONTATOS','SPDT (modelo ilustrativo)'],['ISOLAÇÃO','Galvânica']], package:'PCB compacto', note:'A bobina aciona contatos separados eletricamente.', price:'R$ 3,50', qty:1, builder:'relay' }
 ];
+
+
+// Variant catalog: real part families are represented as separate purchasable SKUs.
+const VARIANTS = [
+  ['R-100','Resistor axial 100 Ω','100 Ω','±5%','¼ W','resistor100'],
+  ['R-330','Resistor axial 330 Ω','330 Ω','±5%','¼ W','resistor330'],
+  ['R-470','Resistor axial 470 Ω','470 Ω','±5%','¼ W','resistor470'],
+  ['R-1K','Resistor axial 1 kΩ','1 kΩ','±5%','¼ W','resistor1k'],
+  ['R-10K','Resistor axial 10 kΩ','10 kΩ','±5%','¼ W','resistor10k'],
+  ['R-100K','Resistor axial 100 kΩ','100 kΩ','±5%','¼ W','resistor100k'],
+  ['R-1M','Resistor axial 1 MΩ','1 MΩ','±5%','¼ W','resistor1m'],
+  ['R-1R','Resistor axial 1 Ω','1 Ω','±5%','¼ W','resistor1r'],
+  ['C-10U','Capacitor eletrolítico 10 µF','10 µF / 25 V','±20%','25 V','cap10u'],
+  ['C-47U','Capacitor eletrolítico 47 µF','47 µF / 25 V','±20%','25 V','cap47u'],
+  ['C-220U','Capacitor eletrolítico 220 µF','220 µF / 25 V','±20%','25 V','cap220u'],
+  ['C-470U','Capacitor eletrolítico 470 µF','470 µF / 25 V','±20%','25 V','cap470u'],
+  ['C-1000U','Capacitor eletrolítico 1000 µF','1000 µF / 25 V','±20%','25 V','cap1000u'],
+  ['C-1N','Capacitor cerâmico 1 nF','1 nF','valor nominal','50 V típico','ceramic1n'],
+  ['C-10N','Capacitor cerâmico 10 nF','10 nF','valor nominal','50 V típico','ceramic10n'],
+  ['C-1U','Capacitor cerâmico 1 µF','1 µF','depende do dielétrico','tensão varia','ceramic1u'],
+  ['LED-B','LED azul 5 mm','Vf ≈ 3 V','20 mA típico','THT 5 mm','ledBlue'],
+  ['LED-G','LED verde 5 mm','Vf varia por cor','20 mA típico','THT 5 mm','ledGreen'],
+  ['LED-Y','LED amarelo 5 mm','Vf ≈ 2 V','20 mA típico','THT 5 mm','ledYellow'],
+  ['LED-W','LED branco 5 mm','Vf ≈ 3 V','20 mA típico','THT 5 mm','ledWhite'],
+  ['D-4148','Diodo de sinal 1N4148','Sinal rápido','Pequena corrente','DO-35','diode4148'],
+  ['D-5819','Diodo Schottky 1N5819','40 V / 1 A','Schottky','DO-41','schottky'],
+  ['D-Z5V1','Diodo Zener 5,1 V','5,1 V nominal','Potência depende da versão','DO-35 ilustrativo','zener'],
+  ['Q-BC337','Transistor NPN BC337','NPN','45 V típico','TO-92','to92'],
+  ['Q-BC557','Transistor PNP BC557','PNP','45 V típico','TO-92','transistorPnp'],
+  ['Q-2N3904','Transistor NPN 2N3904','NPN','40 V típico','TO-92','to92'],
+  ['Q-TIP122','Transistor Darlington TIP122','NPN Darlington','80 V típico','TO-220','transistorDarlington'],
+  ['Q-IRLZ44','MOSFET logic-level IRLZ44N','N-canal','55 V típico','TO-220','mosfetLogic'],
+  ['Q-IRF520','MOSFET IRF520','N-canal','100 V típico','TO-220','mosfetN'],
+  ['IC-LM358','CI amplificador operacional LM358','Duplo op-amp','Alimentação simples','DIP-8','dip8'],
+  ['IC-LM386','CI amplificador de áudio LM386','Amplificador de áudio','Baixa tensão','DIP-8','dip8'],
+  ['IC-74HC595','CI registrador 74HC595','8 saídas seriais-paralelas','Lógica CMOS','DIP-16','dip16'],
+  ['IC-CD4017','CI contador CD4017','10 saídas decodificadas','Lógica CMOS','DIP-16','dip16'],
+  ['IC-ULN2003','Driver Darlington ULN2003','7 canais','Driver de cargas','DIP-16','dip16'],
+  ['IC-PC817-DIP','Optoacoplador PC817 DIP-4','1 canal','Isolação óptica','DIP-4','dip4'],
+  ['SW-RED','Push button tátil vermelho','Momentâneo NA','4 terminais','6 × 6 mm','tactileRed'],
+  ['SW-BLUE','Push button tátil azul','Momentâneo NA','4 terminais','6 × 6 mm','tactileBlue'],
+  ['SW-GREEN','Push button tátil verde','Momentâneo NA','4 terminais','6 × 6 mm','tactileGreen'],
+  ['RV-1K','Potenciômetro 1 kΩ','1 kΩ linear','3 terminais','Rotativo THT','pot1k'],
+  ['RV-100K','Potenciômetro 100 kΩ','100 kΩ linear','3 terminais','Rotativo THT','pot100k'],
+  ['TR-10K','Trimpot 10 kΩ','10 kΩ ajustável','3 terminais','PCB','trimpot'],
+  ['BZ-PASS','Buzzer passivo','Transdutor piezoelétrico','Frequência externa','Radial','buzzerPassive'],
+  ['F-1A','Fusível 5×20 mm 1 A','1 A nominal','Curva depende do modelo','5 × 20 mm','fuse1a'],
+  ['F-2A','Fusível 5×20 mm 2 A','2 A nominal','Curva depende do modelo','5 × 20 mm','fuse2a'],
+  ['X-8M','Cristal de quartzo 8 MHz','8 MHz','Tolerância depende do modelo','HC-49S','crystal8m'],
+  ['X-12M','Cristal de quartzo 12 MHz','12 MHz','Tolerância depende do modelo','HC-49S','crystal12m'],
+  ['X-20M','Cristal de quartzo 20 MHz','20 MHz','Tolerância depende do modelo','HC-49S','crystal20m'],
+  ['K-12V','Relé eletromecânico 12 V','Bobina 12 V DC','Contatos dependem do modelo','PCB compacto','relay12'],
+  ['S-DHT22','Sensor temperatura/umidade DHT22','Temperatura + umidade','Digital','Módulo 4 pinos','dhtSensor'],
+  ['S-PIR','Sensor de movimento PIR','Infravermelho passivo','Digital','Módulo com lente','pirSensor'],
+  ['S-HALL','Sensor Hall digital','Campo magnético','Saída digital','TO-92','hallSensor'],
+  ['S-NTC10K','Termistor NTC 10 kΩ','10 kΩ a 25 °C','NTC','Gotinha radial','thermistor'],
+  ['S-LDR10','Fotoresistor LDR 10 mm','Resistência variável','Luz incidente','Disco 10 mm','ldr']
+];
+for (const [id,name,value,tolerance,power,builder] of VARIANTS) {
+  const family = id.startsWith('R-') ? 'Resistor · Passivo' :
+    id.startsWith('C-') ? 'Capacitor · Passivo' :
+    id.startsWith('LED-') ? 'LED · Optoeletrônico' :
+    id.startsWith('D-') ? 'Diodo · Semicondutor' :
+    id.startsWith('Q-') ? 'Transistor · Semicondutor' :
+    id.startsWith('IC-') ? 'Circuito integrado' :
+    id.startsWith('SW-') ? 'Chave · Eletromecânico' :
+    id.startsWith('RV-') || id.startsWith('TR-') ? 'Resistivo ajustável' :
+    id.startsWith('BZ-') ? 'Sonoro · Eletromecânico' :
+    id.startsWith('F-') ? 'Proteção · Fusível' :
+    id.startsWith('X-') ? 'Frequência · Quartzo' :
+    id.startsWith('K-') ? 'Relé · Eletromecânico' : 'Sensor eletrônico';
+  const packageName = id.startsWith('R-') ? 'Axial DIN0207' :
+    id.startsWith('C-') ? (id.includes('U') ? 'Radial' : 'Disco THT') :
+    id.startsWith('LED-') ? 'THT Ø5 mm' :
+    id.startsWith('D-') ? (id === 'D-4148' ? 'DO-35' : 'Axial DO-41') :
+    id.startsWith('Q-') ? (id.includes('TIP') || id.includes('IR') ? 'TO-220' : 'TO-92') :
+    id.startsWith('IC-') ? (id.includes('595') || id.includes('4017') || id.includes('ULN') ? 'DIP-16' : 'DIP-8') :
+    id.startsWith('SW-') ? 'THT 6×6 mm' :
+    id.startsWith('RV-') || id.startsWith('TR-') ? 'Ajustável THT' :
+    id.startsWith('BZ-') ? 'Radial' :
+    id.startsWith('F-') ? 'Cartucho 5×20 mm' :
+    id.startsWith('X-') ? 'HC-49S' :
+    id.startsWith('K-') ? 'PCB compacto' : 'THT / módulo';
+  COMPONENTS.push({
+    id, name, family, value,
+    specs: [['VALOR / TIPO', value], ['TOLERÂNCIA / CLASSE', tolerance], ['POTÊNCIA / FORMATO', power]],
+    package: packageName,
+    note: 'Variante individual do catálogo. Consulte a folha de dados do fabricante para limites, tolerâncias e pinagem exatos.',
+    price: 'Sob consulta', qty: 0, builder
+  });
+}
 
 export function createComponentModel(definition) {
   const group = new THREE.Group();
