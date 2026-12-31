@@ -40,3 +40,58 @@ button{font:inherit;cursor:pointer}
 .inventory-item .item-qty{min-width:70px}
 .drawer-copy{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.04em}
 @media(max-width:760px){.inventory-drawer{padding:22px 18px}.inventory-controls input,.inventory-controls select{height:40px}.inventory-item{padding:10px 7px;gap:8px}.item-icon{width:32px;height:32px;font-size:11px}.item-copy strong{font-size:10px}.item-copy small{font-size:8px}}
+
+
+/* Landscape-first mobile workshop layout */
+.orientation-guard{display:none;position:fixed;z-index:30;inset:0;background:#101820;color:#f0f2ef;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;gap:10px}
+.orientation-guard h2{font-size:clamp(24px,5vw,38px);margin:0;letter-spacing:-.04em}
+.orientation-guard p:not(.eyebrow){max-width:330px;color:#aab5b4;font-size:13px;line-height:1.6;margin:0 0 12px}
+.rotate-symbol{font-size:54px;color:#c6e36a;line-height:1}
+.orientation-guard .eyebrow{margin:8px 0}
+.orientation-guard.orientation-ready{display:none}
+.mission-panel{position:absolute;z-index:2;left:4%;bottom:58px;width:min(310px,34vw);padding:13px 15px;background:rgba(13,22,27,.88);border:1px solid #c6e36a45;border-radius:7px;backdrop-filter:blur(12px);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+.mission-panel.mission-visible{opacity:1;transform:none;pointer-events:auto}
+.mission-kicker{font:9px 'DM Mono',monospace;letter-spacing:.14em;color:#c6e36a;margin-bottom:7px}
+.mission-panel strong{font-size:13px}
+.mission-panel p{font-size:10px;line-height:1.45;color:#aab5b4;margin:6px 0 9px}
+.mission-progress{height:4px;background:#ffffff1b;border-radius:9px;overflow:hidden}
+.mission-progress i{display:block;width:0;height:100%;background:#c6e36a;transition:width .25s}
+.mission-panel>small{display:block;font:8px 'DM Mono',monospace;color:#8d9b96;margin-top:7px}
+.mission-panel.mission-complete{border-color:#c6e36a}
+.welcome-panel.welcome-dismissed{opacity:0;pointer-events:none;transform:translateX(-12px);transition:.25s}
+@media (orientation:portrait){.orientation-guard{display:flex}.orientation-guard.orientation-ready{display:none}}
+@media (orientation:landscape) and (max-height:500px){
+  .topbar{height:54px;padding:0 20px}
+  .brand-mark{width:29px;height:29px;font-size:17px}
+  .brand strong{font-size:11px}
+  .brand small{font-size:7px}
+  .top-stats{font-size:8px;gap:14px}
+  .interface{inset:54px 0 0}
+  .welcome-panel{left:4%;top:12%;width:34vw;max-width:350px}
+  .welcome-panel .eyebrow{font-size:8px;margin-bottom:9px}
+  .welcome-panel h1{font-size:clamp(25px,4.8vw,39px)}
+  .intro{font-size:10px;line-height:1.5;margin:10px 0 13px;max-width:280px}
+  .quick-actions button{height:36px;font-size:10px;padding:0 12px}
+  .component-card{right:2.5%;top:8%;width:218px;padding:10px 12px}
+  .component-visual{height:48px}
+  .component-info{margin:6px 0}
+  .component-info h2{font-size:11px}
+  .component-info p{font-size:8px}
+  .spec-grid{padding:6px 0}
+  .spec-grid small{font-size:7px}
+  .spec-grid b{font-size:9px}
+  .card-action{font-size:9px;margin-top:5px;padding:5px 0}
+  .mission-panel{left:3%;bottom:43px;width:250px;padding:9px 11px}
+  .bottom-hint{left:auto;right:3%;bottom:12px;font-size:7px}
+  .inventory-drawer{width:min(360px,65vw);padding:15px 18px}
+  .drawer-head h2{font-size:21px}
+  .drawer-copy{margin:8px 0 10px}
+  .inventory-item{min-height:48px;padding:6px}
+  .item-icon{width:29px;height:29px}
+}
+@media (orientation:landscape) and (min-height:501px) and (max-width:900px){
+  .welcome-panel{left:4%;top:14%;width:38vw}
+  .welcome-panel h1{font-size:clamp(30px,5vw,46px)}
+  .component-card{right:3%;width:245px}
+  .mission-panel{left:4%;bottom:58px}
+}
