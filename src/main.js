@@ -322,7 +322,7 @@ touchPad.addEventListener('pointermove',e=>{if(e.pointerId===touchId)moveTouch(e
 function resetTouch(){touchId=null;touchVector={x:0,y:0};touchKnob.style.transform='translate(0,0)';}
 touchPad.addEventListener('pointerup',resetTouch);touchPad.addEventListener('pointercancel',resetTouch);
 function updatePlayer(delta){
-  const forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)-touchVector.y;
+  const forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)+touchVector.y;
   const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+touchVector.x;
   const length=Math.hypot(forward,side);if(length<0.12)return;
   const f=forward/Math.max(1,length),s=side/Math.max(1,length),speed=player.speed*delta;
