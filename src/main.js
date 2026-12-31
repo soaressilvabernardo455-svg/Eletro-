@@ -7,7 +7,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#101820');
 scene.fog = new THREE.Fog('#101820', 10, 25);
 
-const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 100);
 camera.position.set(7.2, 6.3, 9.5);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -61,9 +61,7 @@ function cylinder(rt, rb, h, material, x, y, z, parent = scene, radial = 24) {
 box(22, 0.25, 22, floorMat, 0, -0.15, 0);
 box(22, 8, 0.25, wallMat, 0, 3.8, -6.2);
 box(0.25, 8, 22, wallMat, -8.2, 3.8, 0);
-const grid = new THREE.GridHelper(22, 44, '#3a4a50', '#2a383e');
-grid.position.y = -0.015;
-scene.add(grid);
+// Keep the floor clean: no oversized editor-style grid overlay.
 
 // Workbench, legs, drawers and trim.
 box(6.6, 0.24, 3.1, darkWood, 0, 1.45, 0);
@@ -203,6 +201,10 @@ COMPONENTS.slice(0, 24).forEach((definition, index) => {
   componentModels.push(model);
 });
 
+// Compress the workshop's vertical scale so the bench is a realistic ~0.9 m high.
+// The player camera remains at 1.68 m eye height.
+scene.scale.y = 0.55;
+
 // Component selection is shared by the 3D tray, the inventory and the specification card.
 let selectedComponent = COMPONENTS[0];
 let missionStep = 0;
@@ -322,10 +324,10 @@ touchPad.addEventListener('pointerup',resetTouch);touchPad.addEventListener('poi
 function updatePlayer(delta){
   const forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)-touchVector.y;
   const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+touchVector.x;
-  const length=Math.hypot(forward,side);if(!length)return;
+  const length=Math.hypot(forward,side);if(length<0.12)return;
   const f=forward/Math.max(1,length),s=side/Math.max(1,length),speed=player.speed*delta;
-  const dx=(Math.sin(yaw)*(-f)+Math.cos(yaw)*s)*speed;
-  const dz=(Math.cos(yaw)*f+Math.sin(yaw)*s)*speed;
+  const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;
+  const dz=(Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;
   const nx=THREE.MathUtils.clamp(camera.position.x+dx,worldBounds.minX,worldBounds.maxX);
   const nz=THREE.MathUtils.clamp(camera.position.z+dz,worldBounds.minZ,worldBounds.maxZ);
   // Keep the player out of the workbench body and fixed wall.
@@ -354,12 +356,12 @@ document.addEventListener('pointerup',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
   const pointer=new THREE.Vector2((e.clientX/r.width)*2-1,-(e.clientY/r.height)*2+1);
   const ray=new THREE.Raycaster();ray.setFromCamera(pointer,camera);
-  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.84);
+  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-0.995);
   const point=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,point))return;
   if(point.x < -1.8 || point.x > 1.0 || point.z < -1.45 || point.z > 0.48){
     showToast('Solte a peça sobre a área da protoboard');return;
   }
-  const model=createComponentModel(def);model.position.set(point.x,1.91,point.z);model.scale.setScalar(.7);scene.add(model);
+  const model=createComponentModel(def);model.position.set(point.x,point.y/0.55+0.10,point.z);model.scale.setScalar(.7);scene.add(model);
   placedComponents.push(model);selectComponent(def,false);updateMission(def);showToast(def.name+' colocado na bancada');
 });
 const inventory = COMPONENTS;
@@ -406,7 +408,7 @@ function openDrawer() { drawer.classList.add('open'); drawer.setAttribute('aria-
 function closeDrawer() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
 document.querySelector('#open-inventory').addEventListener('click', openDrawer);
 document.querySelector('#close-inventory').addEventListener('click', closeDrawer);
-document.querySelector('#focus-bench').addEventListener('click', () => { document.querySelector('.welcome-panel').classList.add('welcome-dismissed'); document.querySelector('#mission-panel').classList.add('mission-visible'); document.querySelector('#touch-pad').classList.add('active'); showToast('Serviço iniciado · aproxime-se da bancada'); });
+document.querySelector('#focus-bench').addEventListener('click', () => { document.querySelector('#app').classList.add('game-active'); document.querySelector('.welcome-panel').classList.add('welcome-dismissed'); document.querySelector('#mission-panel').classList.add('mission-visible'); document.querySelector('#touch-pad').classList.add('active'); showToast('Serviço iniciado'); });
 document.querySelector('#close-card').addEventListener('click', () => document.querySelector('#component-card').classList.toggle('minimized'));
 document.querySelector('#inspect-component').addEventListener('click', () => showToast(selectedComponent.note));
 function showToast(message) {
