@@ -181,8 +181,8 @@ for (let i = 0; i < 6; i++) {
 // Component display tray: 16 individually modeled, selectable electronic parts.
 box(5.9, 0.07, 1.08, mat('#4a5553', 0.55), 0, 1.69, 1.0);
 box(5.82, 0.025, 1.0, mat('#202b2b'), 0, 1.735, 1.0);
-for (let i = 0; i < 5; i++) {
-  const x = -2.9 + i * 1.16;
+for (let i = 0; i < 7; i++) {
+  const x = -2.9 + i * (5.8 / 6);
   box(0.018, 0.055, 0.98, mat('#65716b'), x, 1.77, 1.0);
 }
 for (let i = 0; i < 5; i++) {
@@ -192,9 +192,9 @@ for (let i = 0; i < 5; i++) {
 const componentModels = [];
 COMPONENTS.forEach((definition, index) => {
   const model = createComponentModel(definition);
-  const col = index % 4;
-  const row = Math.floor(index / 4);
-  model.position.set(-2.18 + col * 1.45, 1.98, 0.62 + row * 0.25);
+  const col = index % 6;
+  const row = Math.floor(index / 6);
+  model.position.set(-2.375 + col * 0.95, 1.98, 0.62 + row * 0.25);
   model.scale.setScalar(definition.builder === 'resistor' || definition.builder === 'diode' || definition.builder === 'fuse' ? 0.78 : 0.82);
   scene.add(model);
   componentModels.push(model);
