@@ -17,13 +17,13 @@
         <div class="top-stats"><span>OFICINA <b>01</b></span><span>CRÉDITOS <b id="credits">R$ 250,00</b></span></div>
       </header>
       <main class="interface">
-        <section class="welcome-panel">
-          <p class="eyebrow">SEU PRIMEIRO LABORATÓRIO</p>
-          <h1>Uma bancada.<br /><em>Possibilidades infinitas.</em></h1>
-          <p class="intro">Explore a oficina, conheça os componentes e comece a montar seus primeiros circuitos.</p>
+        <section class="welcome-panel lobby-panel">
+          <p class="eyebrow">CENTRAL DE SERVIÇOS · OFICINA 01</p>
+          <h1>Oficina aberta.<br /><em>Seu próximo serviço.</em></h1>
+          <div class="job-preview"><span class="job-tag">NOVO CONTRATO · FÁCIL</span><strong>Rádio portátil sem áudio</strong><small>Diagnosticar · substituir componente · testar</small><b>RECOMPENSA <i>R$ 85,00</i></b></div>
           <div class="quick-actions">
-            <button class="primary" id="open-inventory">Abrir inventário <span>↗</span></button>
-            <button class="secondary" id="focus-bench">Começar turno</button>
+            <button class="primary" id="open-inventory">Ver peças <span>↗</span></button>
+            <button class="secondary" id="focus-bench">Entrar na oficina</button>
           </div>
         </section>
         <section class="component-card" id="component-card">
@@ -33,8 +33,11 @@
           <div class="spec-grid" id="component-specs"><div><small>RESISTÊNCIA</small><b>220 Ω</b></div><div><small>TOLERÂNCIA</small><b>±5%</b></div><div><small>POTÊNCIA</small><b>¼ W</b></div></div>
           <button class="card-action" id="inspect-component">Inspecionar componente <span>→</span></button>
         </section>
-        <section class="mission-panel" id="mission-panel" aria-live="polite"><div class="mission-kicker">TURNO 01 · TREINAMENTO</div><strong id="mission-title">Primeiro reconhecimento</strong><p id="mission-copy">Abra o inventário e selecione um resistor para começar.</p><div class="mission-progress"><i id="mission-progress"></i></div><small id="mission-step">ETAPA 1 DE 3</small></section>
-        <section class="bottom-hint"><span class="hint-key">ARRASTE</span> para girar a câmera <span class="hint-separator">·</span> <span class="hint-key">RODA</span> para aproximar</section>
+        <section class="mission-panel repair-hud mission-panel" id="mission-panel" aria-live="polite"><div class="mission-kicker">TURNO 01 · TREINAMENTO</div><strong id="mission-title">Primeiro reconhecimento</strong><p id="mission-copy">Abra o inventário e selecione um resistor para começar.</p><div class="mission-progress"><i id="mission-progress"></i></div><small id="mission-step">ETAPA 1 DE 3</small></section>
+        <section class="bottom-hint"><span class="hint-key">W A S D</span> andar <span class="hint-separator">·</span> <span class="hint-key">MOUSE</span> olhar <span class="hint-separator">·</span> <span class="hint-key">ARRASTE</span> peças para a bancada</section>
+        <div class="crosshair" id="crosshair">+</div>
+        <div class="touch-pad" id="touch-pad" aria-label="Controle de movimento"><div class="touch-knob" id="touch-knob"></div></div>
+        <div class="drag-ghost" id="drag-ghost"></div>
       </main>
       <aside class="inventory-drawer" id="inventory-drawer" aria-hidden="true">
         <div class="drawer-head"><div><p class="eyebrow">GERENCIAMENTO</p><h2>Inventário</h2></div><button id="close-inventory" aria-label="Fechar inventário">×</button></div>
