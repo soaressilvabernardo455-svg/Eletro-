@@ -333,16 +333,16 @@ function updatePlayer(delta){
   if(!insideBench){camera.position.x=nx;camera.position.z=nz;}
 }
 const placedComponents=[];
-let dragDefinition=null,draggingInventory=false;
+let dragDefinition=null,draggingInventory=false,dragStart={x:0,y:0};
 const dragGhost=document.querySelector('#drag-ghost');
 function startInventoryDrag(definition,e){
-  dragDefinition=definition;draggingInventory=false;
+  dragDefinition=definition;draggingInventory=false;dragStart={x:e.clientX,y:e.clientY};
   dragGhost.textContent=definition.name;dragGhost.classList.add('visible');
   dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px';
 }
 document.addEventListener('pointermove',e=>{
   if(!dragDefinition)return;
-  if(Math.hypot(e.movementX||0,e.movementY||0)>1)draggingInventory=true;
+  if(Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>9)draggingInventory=true;
   dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px';
 });
 document.addEventListener('pointerup',e=>{
@@ -380,12 +380,12 @@ function renderInventory() {
   countLabel.textContent = filtered.length + ' de ' + inventory.length + ' componentes';
   list.innerHTML = filtered.map((item, index) => `
     <button class="inventory-item" data-component-id="${item.id}" type="button">
-      <span class="item-icon icon-${index % 5}">${item.id.split('-')[0]}</span>
+      <span class="item-icon icon-${index % 5}" data-drag-handle>${item.id.split('-')[0]}</span>
       <span class="item-copy"><strong>${item.name}</strong><small>${item.family} · ${item.id}</small></span>
       <span class="item-qty"><b>${item.qty > 0 ? item.qty + '×' : 'CATÁLOGO'}</b><small>${item.price}</small></span>
     </button>`).join('');
   list.querySelectorAll('[data-component-id]').forEach(button => {
-    button.addEventListener('pointerdown', e => { const def=inventory.find(item=>item.id===button.dataset.componentId); if(def) startInventoryDrag(def,e); });
+    button.addEventListener('pointerdown', e => { const def=inventory.find(item=>item.id===button.dataset.componentId); if(def && (e.pointerType==='mouse' || e.target.closest('[data-drag-handle]'))) startInventoryDrag(def,e); });
     button.addEventListener('click', () => {
       if(draggingInventory)return;
       const definition = inventory.find(item => item.id === button.dataset.componentId);
