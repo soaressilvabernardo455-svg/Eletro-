@@ -107,51 +107,7 @@ for (const z of [-0.73, 0.73]) {
 }
 scene.add(board);
 
-// Resistor: ceramic body, axial leads and restrained color bands.
-const resistor = new THREE.Group();
-resistor.position.set(0.95, 1.86, -0.35);
-resistor.rotation.z = Math.PI / 2;
-const body = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.55, 24), mat('#d8c49a', 0.45));
-body.rotation.z = Math.PI / 2;
-body.castShadow = true;
-resistor.add(body);
-for (const x of [-0.34, 0.34]) {
-  const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 12), metal);
-  lead.rotation.z = Math.PI / 2;
-  lead.position.x = x;
-  resistor.add(lead);
-}
-for (const x of [-0.16, -0.055, 0.05, 0.17]) {
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.045, 24), mat(x === 0.17 ? '#b48a4c' : '#65453b'));
-  band.rotation.z = Math.PI / 2;
-  band.position.x = x;
-  resistor.add(band);
-}
-resistor.userData.component = 'resistor';
-scene.add(resistor);
-
-// Electrolytic capacitor with vent and printed stripe.
-const capacitor = new THREE.Group();
-capacitor.position.set(-1.25, 1.91, -0.32);
-cylinder(0.19, 0.19, 0.42, mat('#263c52', 0.35), 0, 0, 0, capacitor);
-cylinder(0.19, 0.19, 0.025, metal, 0, 0.22, 0, capacitor);
-box(0.055, 0.018, 0.27, white, -0.12, 0.015, 0, capacitor);
-for (const x of [-0.07, 0.07]) cylinder(0.012, 0.012, 0.17, metal, x, -0.28, 0, capacitor, 10);
-scene.add(capacitor);
-
-// TO-92 transistor.
-const transistor = new THREE.Group();
-transistor.position.set(1.7, 1.86, 0.42);
-const transistorBody = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 18), mat('#15191d', 0.32));
-transistorBody.scale.set(1, 1.15, 0.55);
-transistorBody.position.y = 0.09;
-transistor.add(transistorBody);
-for (const x of [-0.09, 0, 0.09]) {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 10), metal);
-  leg.position.set(x, -0.16, 0);
-  transistor.add(leg);
-}
-scene.add(transistor);
+// The work surface stays clear; loose components are stored in labeled drawers.
 
 // Soldering station prop, kept as a visual tool in the simulated workshop.
 box(0.78, 0.32, 0.62, black, 2.25, 1.82, -0.78);
@@ -170,12 +126,7 @@ const lampLight = new THREE.PointLight('#ffe1a1', 24, 5);
 lampLight.position.set(-2.36, 2.58, -0.8);
 scene.add(lampLight);
 
-// Storage bins on the shelf.
-for (let i = 0; i < 6; i++) {
-  const x = -2.25 + i * 0.9;
-  box(0.68, 0.38, 0.38, mat(i % 2 ? '#536b70' : '#697b78'), x, 4.42, -5.25);
-  box(0.34, 0.08, 0.018, cream, x, 4.42, -5.05);
-}
+// Component storage is built as named drawers below.
 
 // Component display tray: 16 individually modeled, selectable electronic parts.
 box(5.9, 0.07, 1.08, mat('#4a5553', 0.55), 0, 1.69, 1.0);
@@ -431,7 +382,6 @@ function animate(now=performance.now()) {
   requestAnimationFrame(animate);
   const delta=Math.min((now-previousFrame)/1000,.05);previousFrame=now;
   updatePlayer(delta);
-  resistor.rotation.y += 0.0015;
   if (previewModel) previewModel.rotation.y += 0.002;
   componentModels.forEach(model => { if (model.userData.componentId === selectedComponent.id) model.rotation.y += 0.0008; });
   renderer.render(scene, camera);
