@@ -249,9 +249,9 @@ function updatePreviewModel(definition) {
   previewModel.scale.setScalar(1.05);
   scene.add(previewModel);
 }
-function selectComponent(definition) {
+function selectComponent(definition, countForMission = true) {
   updatePreviewModel(definition);
-  updateMission(definition);
+  if (countForMission) updateMission(definition);
   selectedComponent = definition;
   document.querySelector('#component-name').textContent = definition.name;
   document.querySelector('#component-subtitle').textContent = definition.family + ' · ' + definition.package;
@@ -262,7 +262,7 @@ function selectComponent(definition) {
     '<div class="component-visual-copy"><strong>' + definition.id + '</strong><span>' +
     definition.package + '</span><small>' + definition.note + '</small></div>';
 }
-selectComponent(selectedComponent);
+selectComponent(selectedComponent, false);
 
 // Camera orbit controls without an extra dependency.
 let dragging = false, lastX = 0, lastY = 0;
