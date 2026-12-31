@@ -370,6 +370,83 @@ const VARIANTS = [
   ['S-NTC10K','Termistor NTC 10 kΩ','10 kΩ a 25 °C','NTC','Gotinha radial','thermistor'],
   ['S-LDR10','Fotoresistor LDR 10 mm','Resistência variável','Luz incidente','Disco 10 mm','ldr']
 ];
+const MORE_VARIANTS = [
+  ['R-2K2','Resistor axial 2,2 kΩ','2,2 kΩ','±5%','¼ W','resistor1k'],
+  ['R-4K7','Resistor axial 4,7 kΩ','4,7 kΩ','±5%','¼ W','resistor1k'],
+  ['R-22K','Resistor axial 22 kΩ','22 kΩ','±5%','¼ W','resistor10k'],
+  ['R-47K','Resistor axial 47 kΩ','47 kΩ','±5%','¼ W','resistor10k'],
+  ['R-220K','Resistor axial 220 kΩ','220 kΩ','±5%','¼ W','resistor100k'],
+  ['R-470K','Resistor axial 470 kΩ','470 kΩ','±5%','¼ W','resistor100k'],
+  ['R-2M2','Resistor axial 2,2 MΩ','2,2 MΩ','±5%','¼ W','resistor1m'],
+  ['R-0R22','Resistor axial 0,22 Ω','0,22 Ω','±5%','¼ W','resistor1r'],
+  ['C-22U','Capacitor eletrolítico 22 µF','22 µF / 25 V','±20%','25 V','cap10u'],
+  ['C-33U','Capacitor eletrolítico 33 µF','33 µF / 25 V','±20%','25 V','cap47u'],
+  ['C-68U','Capacitor eletrolítico 68 µF','68 µF / 25 V','±20%','25 V','cap47u'],
+  ['C-330U','Capacitor eletrolítico 330 µF','330 µF / 25 V','±20%','25 V','cap470u'],
+  ['C-680U','Capacitor eletrolítico 680 µF','680 µF / 25 V','±20%','25 V','cap470u'],
+  ['C-2200U','Capacitor eletrolítico 2200 µF','2200 µF / 25 V','±20%','25 V','cap1000u'],
+  ['C-4700U','Capacitor eletrolítico 4700 µF','4700 µF / 25 V','±20%','25 V','cap1000u'],
+  ['C-22P','Capacitor cerâmico 22 pF','22 pF','C0G/NP0 quando especificado','50 V típico','ceramic1n'],
+  ['C-100P','Capacitor cerâmico 100 pF','100 pF','dielétrico depende da peça','50 V típico','ceramic1n'],
+  ['C-470P','Capacitor cerâmico 470 pF','470 pF','dielétrico depende da peça','50 V típico','ceramic10n'],
+  ['LED-R3','LED vermelho 3 mm','Vf ≈ 2 V','20 mA típico','THT Ø3 mm','ledRed'],
+  ['LED-G3','LED verde 3 mm','Vf varia por cor','20 mA típico','THT Ø3 mm','ledGreen'],
+  ['LED-B3','LED azul 3 mm','Vf ≈ 3 V','20 mA típico','THT Ø3 mm','ledBlue'],
+  ['LED-RGB','LED RGB 5 mm','3 canais de cor','Comum ânodo/cátodo varia','THT Ø5 mm','ledRgb'],
+  ['D-1N4001','Diodo retificador 1N4001','50 V reversos','1 A médio','DO-41','diode'],
+  ['D-1N4004','Diodo retificador 1N4004','400 V reversos','1 A médio','DO-41','diode'],
+  ['D-1N4007B','Diodo retificador 1N4007','1000 V reversos','1 A médio','DO-41','diode'],
+  ['D-1N5817','Diodo Schottky 1N5817','20 V reversos','1 A médio','DO-41','schottky'],
+  ['Q-BC548','Transistor NPN BC548','NPN','30 V típico','TO-92','to92'],
+  ['Q-BC549','Transistor NPN BC549','NPN baixo ruído','30 V típico','TO-92','to92'],
+  ['Q-BC327','Transistor PNP BC327','PNP','45 V típico','TO-92','transistorPnp'],
+  ['Q-S8050','Transistor NPN S8050','NPN','25 V típico','TO-92','to92'],
+  ['Q-S8550','Transistor PNP S8550','PNP','25 V típico','TO-92','transistorPnp'],
+  ['Q-2N7000','MOSFET N 2N7000','N-canal','60 V típico','TO-92','to92'],
+  ['Q-IRF9540','MOSFET P IRF9540N','P-canal','100 V típico','TO-220','mosfetN'],
+  ['IC-LM393','CI comparador LM393','Comparador duplo','Saída coletor aberto','DIP-8','dip8'],
+  ['IC-74HC14','CI inversor Schmitt 74HC14','6 inversores','Lógica CMOS','DIP-14','dip14'],
+  ['IC-CD4093','CI NAND Schmitt CD4093','4 portas NAND','Lógica CMOS','DIP-14','dip14'],
+  ['IC-ATMEGA328','Microcontrolador ATmega328P','8 bits AVR','28 pinos','DIP-28 ilustrativo','dip16'],
+  ['IC-STM32','Microcontrolador STM32F103','ARM Cortex-M3','Lógica 3,3 V','Módulo ilustrativo','esp32'],
+  ['S-LM35','Sensor de temperatura LM35','10 mV/°C','Analógico','TO-92','to92'],
+  ['S-DS18B20','Sensor digital DS18B20','Temperatura digital','1-Wire','TO-92','to92'],
+  ['S-REED','Chave magnética Reed','Contato magnético','Normalmente aberto (modelo comum)','Ampola de vidro','crystal'],
+  ['S-IR-RX','Receptor infravermelho 38 kHz','Demodulado','Saída digital','3 pinos','hallSensor'],
+  ['S-MPU6050','Módulo MPU-6050','Acelerômetro + giroscópio','I²C','Módulo PCB','ultrasonic'],
+  ['K-5V-SPDT','Relé SPDT 5 V','Bobina 5 V DC','1 reversível','PCB compacto','relay'],
+  ['K-12V-SPDT','Relé SPDT 12 V','Bobina 12 V DC','1 reversível','PCB compacto','relay12'],
+  ['SW-SLIDE','Chave deslizante SPDT','Liga/desliga comutador','3 terminais','THT','tactile'],
+  ['SW-DIP4','Chave DIP de 4 posições','4 interruptores','Configuração manual','DIP switch','dip4'],
+  ['RV-50K','Potenciômetro 50 kΩ','50 kΩ linear','3 terminais','Rotativo THT','pot100k'],
+  ['TR-100K','Trimpot 100 kΩ','100 kΩ ajustável','3 terminais','PCB','trimpot']
+];
+for (const [id,name,value,tolerance,power,builder] of MORE_VARIANTS) {
+  const family = id.startsWith('R-') ? 'Resistor · Passivo' :
+    id.startsWith('C-') ? 'Capacitor · Passivo' :
+    id.startsWith('LED-') ? 'LED · Optoeletrônico' :
+    id.startsWith('D-') ? 'Diodo · Semicondutor' :
+    id.startsWith('Q-') ? 'Transistor · Semicondutor' :
+    id.startsWith('IC-') ? 'Circuito integrado / MCU' :
+    id.startsWith('S-') ? 'Sensor eletrônico' :
+    id.startsWith('K-') ? 'Relé · Eletromecânico' :
+    id.startsWith('SW-') ? 'Chave · Eletromecânico' : 'Resistivo ajustável';
+  const packageName = id.startsWith('R-') ? 'Axial DIN0207' :
+    id.startsWith('C-') ? (id.includes('U') ? 'Radial' : 'Disco THT') :
+    id.startsWith('LED-') ? (id.endsWith('3') ? 'THT Ø3 mm' : 'THT Ø5 mm') :
+    id.startsWith('D-') ? 'Axial DO-41' :
+    id.startsWith('Q-') ? (id.includes('IRF') || id.includes('IRL') ? 'TO-220' : 'TO-92') :
+    id.startsWith('IC-') ? (id.includes('HC14') || id.includes('4093') ? 'DIP-14' : 'DIP / módulo') :
+    id.startsWith('S-') ? 'THT / módulo' :
+    id.startsWith('K-') ? 'PCB compacto' :
+    id.startsWith('SW-') ? 'THT / DIP' : 'Ajustável THT';
+  COMPONENTS.push({ id,name,family,value,
+    specs:[['VALOR / TIPO',value],['TOLERÂNCIA / CLASSE',tolerance],['POTÊNCIA / FORMATO',power]],
+    package:packageName,
+    note:'Variante individual do catálogo. Confira a folha de dados do fabricante para pinagem, limites e tolerâncias da versão exata.',
+    price:'Sob consulta',qty:0,builder
+  });
+}
 for (const [id,name,value,tolerance,power,builder] of VARIANTS) {
   const family = id.startsWith('R-') ? 'Resistor · Passivo' :
     id.startsWith('C-') ? 'Capacitor · Passivo' :
