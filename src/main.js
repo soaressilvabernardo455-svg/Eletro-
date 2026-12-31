@@ -207,8 +207,8 @@ COMPONENTS.slice(0, 24).forEach((definition, index) => {
 let selectedComponent = COMPONENTS[0];
 let missionStep = 0;
 const missionSteps = [
-  { title: 'Primeiro reconhecimento', copy: 'Selecione um resistor no inventário.', test: item => item.family.toLowerCase().includes('resistor') },
-  { title: 'Conhecendo a capacitância', copy: 'Agora selecione um capacitor.', test: item => item.family.toLowerCase().includes('capacitor') },
+  { title: 'Primeiro reconhecimento', copy: 'Selecione um resistor no inventário.', test: item => /resistor/i.test(item.name + ' ' + item.family) },
+  { title: 'Conhecendo a capacitância', copy: 'Agora selecione um capacitor.', test: item => /capacitor/i.test(item.name + ' ' + item.family) },
   { title: 'Identificando semicondutores', copy: 'Por último, selecione um diodo ou transistor.', test: item => /diodo|semicondutor|transistor/i.test(item.family) }
 ];
 function updateMission(item) {
