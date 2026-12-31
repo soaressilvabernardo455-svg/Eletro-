@@ -11,6 +11,7 @@
     <div id="app">
       <canvas id="scene" aria-label="Oficina 3D de eletrônica"></canvas>
       <div class="vignette"></div>
+      <div class="orientation-guard" id="orientation-guard"><div class="rotate-symbol">↻</div><p class="eyebrow">MODO PAISAGEM</p><h2>Gire o celular para jogar</h2><p>O Eletro foi projetado para tela deitada. Ative a tela cheia ou gire o aparelho.</p><button class="primary" id="enable-landscape">Ativar modo horizontal</button></div>
       <header class="topbar">
         <div class="brand"><span class="brand-mark">E</span><div><strong>ELETRO</strong><small>SIMULADOR DE OFICINA</small></div></div>
         <div class="top-stats"><span>OFICINA <b>01</b></span><span>CRÉDITOS <b id="credits">R$ 250,00</b></span></div>
@@ -22,7 +23,7 @@
           <p class="intro">Explore a oficina, conheça os componentes e comece a montar seus primeiros circuitos.</p>
           <div class="quick-actions">
             <button class="primary" id="open-inventory">Abrir inventário <span>↗</span></button>
-            <button class="secondary" id="focus-bench">Ver bancada</button>
+            <button class="secondary" id="focus-bench">Começar turno</button>
           </div>
         </section>
         <section class="component-card" id="component-card">
@@ -32,6 +33,7 @@
           <div class="spec-grid" id="component-specs"><div><small>RESISTÊNCIA</small><b>220 Ω</b></div><div><small>TOLERÂNCIA</small><b>±5%</b></div><div><small>POTÊNCIA</small><b>¼ W</b></div></div>
           <button class="card-action" id="inspect-component">Inspecionar componente <span>→</span></button>
         </section>
+        <section class="mission-panel" id="mission-panel" aria-live="polite"><div class="mission-kicker">TURNO 01 · TREINAMENTO</div><strong id="mission-title">Primeiro reconhecimento</strong><p id="mission-copy">Abra o inventário e selecione um resistor para começar.</p><div class="mission-progress"><i id="mission-progress"></i></div><small id="mission-step">ETAPA 1 DE 3</small></section>
         <section class="bottom-hint"><span class="hint-key">ARRASTE</span> para girar a câmera <span class="hint-separator">·</span> <span class="hint-key">RODA</span> para aproximar</section>
       </main>
       <aside class="inventory-drawer" id="inventory-drawer" aria-hidden="true">
