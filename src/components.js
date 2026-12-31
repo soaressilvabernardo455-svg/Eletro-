@@ -49,7 +49,7 @@ function resistor(g) {
   // Axial 1/4 W body, metallic leads and four readable tolerance bands.
   cyl(g, 0.085, 0.48, ceramic, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
   for (const z of [-0.36, 0.36]) cyl(g, 0.012, 0.28, lead, [0, 0.02, z], [Math.PI / 2, 0, 0], 10);
-  ['#654331', '#8a4b2e', '#c49a39', '#b68b43'].forEach((c, i) =>
+  ['#b52d32', '#b52d32', '#70452e', '#c6a34b'].forEach((c, i) =>
     cyl(g, 0.087, 0.035, M(c), [0, 0.02, -0.17 + i * 0.105], [Math.PI / 2, 0, 0]));
 }
 function electrolytic(g) {
