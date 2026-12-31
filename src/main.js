@@ -190,7 +190,9 @@ for (let i = 0; i < 5; i++) {
   box(5.78, 0.055, 0.014, mat('#65716b'), 0, 1.77, z);
 }
 const componentModels = [];
-COMPONENTS.forEach((definition, index) => {
+box(0.82, 0.08, 0.82, mat('#68756e', 0.35, 0.35), 2.55, 1.76, 0.02);
+box(0.76, 0.025, 0.76, mat('#263638', 0.3, 0.25), 2.55, 1.815, 0.02);
+COMPONENTS.slice(0, 24).forEach((definition, index) => {
   const model = createComponentModel(definition);
   const col = index % 6;
   const row = Math.floor(index / 6);
@@ -202,7 +204,25 @@ COMPONENTS.forEach((definition, index) => {
 
 // Component selection is shared by the 3D tray, the inventory and the specification card.
 let selectedComponent = COMPONENTS[0];
+let previewModel = null;
+function updatePreviewModel(definition) {
+  if (previewModel) {
+    scene.remove(previewModel);
+    previewModel.traverse(child => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) {
+        if (Array.isArray(child.material)) child.material.forEach(material => material.dispose());
+        else child.material.dispose();
+      }
+    });
+  }
+  previewModel = createComponentModel(definition);
+  previewModel.position.set(2.55, 1.92, 0.02);
+  previewModel.scale.setScalar(1.05);
+  scene.add(previewModel);
+}
 function selectComponent(definition) {
+  updatePreviewModel(definition);
   selectedComponent = definition;
   document.querySelector('#component-name').textContent = definition.name;
   document.querySelector('#component-subtitle').textContent = definition.family + ' · ' + definition.package;
@@ -265,22 +285,40 @@ updateCamera();
 
 const inventory = COMPONENTS;
 const list = document.querySelector('#inventory-list');
-list.innerHTML = inventory.map((item, index) => `
-  <button class="inventory-item" data-component-id="${item.id}" type="button">
-    <span class="item-icon icon-${index % 5}">${item.id.split('-')[0]}</span>
-    <span class="item-copy"><strong>${item.name}</strong><small>${item.family} · ${item.id}</small></span>
-    <span class="item-qty"><b>${item.qty}×</b><small>${item.price}</small></span>
-  </button>`).join('');
-list.querySelectorAll('[data-component-id]').forEach(button => {
-  button.addEventListener('click', () => {
-    const definition = COMPONENTS.find(item => item.id === button.dataset.componentId);
-    if (definition) {
-      selectComponent(definition);
-      closeDrawer();
-      showToast('Ficha selecionada: ' + definition.name);
-    }
+const searchInput = document.querySelector('#inventory-search');
+const familyFilter = document.querySelector('#inventory-family');
+const countLabel = document.querySelector('#inventory-count');
+const familyOptions = [...new Set(inventory.map(item => item.family.split(' · ')[0]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+familyFilter.innerHTML = '<option value="">Todas as categorias</option>' +
+  familyOptions.map(family => '<option value="' + family + '">' + family + '</option>').join('');
+function renderInventory() {
+  const query = searchInput.value.trim().toLocaleLowerCase('pt-BR');
+  const family = familyFilter.value;
+  const filtered = inventory.filter(item =>
+    (!family || item.family.startsWith(family)) &&
+    (!query || [item.name,item.id,item.family,item.value,item.package].join(' ').toLocaleLowerCase('pt-BR').includes(query))
+  );
+  countLabel.textContent = filtered.length + ' de ' + inventory.length + ' componentes';
+  list.innerHTML = filtered.map((item, index) => `
+    <button class="inventory-item" data-component-id="${item.id}" type="button">
+      <span class="item-icon icon-${index % 5}">${item.id.split('-')[0]}</span>
+      <span class="item-copy"><strong>${item.name}</strong><small>${item.family} · ${item.id}</small></span>
+      <span class="item-qty"><b>${item.qty > 0 ? item.qty + '×' : 'CATÁLOGO'}</b><small>${item.price}</small></span>
+    </button>`).join('');
+  list.querySelectorAll('[data-component-id]').forEach(button => {
+    button.addEventListener('click', () => {
+      const definition = inventory.find(item => item.id === button.dataset.componentId);
+      if (definition) {
+        selectComponent(definition);
+        closeDrawer();
+        showToast('Selecionado: ' + definition.name);
+      }
+    });
   });
-});
+}
+searchInput.addEventListener('input', renderInventory);
+familyFilter.addEventListener('change', renderInventory);
+renderInventory();
 
 const drawer = document.querySelector('#inventory-drawer');
 function openDrawer() { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); }
@@ -308,6 +346,7 @@ window.addEventListener('keydown', e => {
 function animate() {
   requestAnimationFrame(animate);
   resistor.rotation.y += 0.0015;
+  if (previewModel) previewModel.rotation.y += 0.002;
   componentModels.forEach(model => { if (model.userData.componentId === selectedComponent.id) model.rotation.y += 0.0008; });
   renderer.render(scene, camera);
 }
