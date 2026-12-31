@@ -188,20 +188,9 @@ function updateMission(item) {
   progress.style.width = (missionStep / 3 * 100) + '%';
   showToast('Etapa concluída!');
 }
+// Selecting a catalog item must not spawn another loose object on the workbench.
 let previewModel = null;
-function updatePreviewModel(definition) {
-  if (previewModel) {
-    scene.remove(previewModel);
-    previewModel.traverse(child => {
-      if (child.geometry) child.geometry.dispose();
-      if (child.material?.map) child.material.map.dispose();
-    });
-  }
-  previewModel = createComponentModel(definition);
-  previewModel.position.set(2.55, 1.92, 0.02);
-  previewModel.scale.setScalar(1.05);
-  scene.add(previewModel);
-}
+function updatePreviewModel(_definition) {}
 function selectComponent(definition, countForMission = true) {
   updatePreviewModel(definition);
   if (countForMission) { /* Selection alone does not advance a repair. */ }
