@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { COMPONENTS, createComponentModel } from './components.js';
 import './style.css';
 
 const canvas = document.querySelector('#scene');
@@ -87,7 +88,7 @@ box(5.6, 0.12, 0.48, wood, 0, 3.9, -5.55);
 
 // Breadboard with connected terminal strips and visible holes.
 const board = new THREE.Group();
-board.position.set(-0.45, 1.73, 0.05);
+board.position.set(-0.45, 1.73, -0.48);
 board.rotation.x = -0.025;
 box(2.65, 0.14, 1.75, cream, 0, 0, 0, board);
 box(2.45, 0.018, 1.55, white, 0, 0.08, 0, board);
@@ -177,6 +178,43 @@ for (let i = 0; i < 6; i++) {
   box(0.34, 0.08, 0.018, cream, x, 4.42, -5.05);
 }
 
+// Component display tray: 16 individually modeled, selectable electronic parts.
+box(5.9, 0.07, 1.08, mat('#4a5553', 0.55), 0, 1.69, 1.0);
+box(5.82, 0.025, 1.0, mat('#202b2b'), 0, 1.735, 1.0);
+for (let i = 0; i < 5; i++) {
+  const x = -2.9 + i * 1.16;
+  box(0.018, 0.055, 0.98, mat('#65716b'), x, 1.77, 1.0);
+}
+for (let i = 0; i < 5; i++) {
+  const z = 0.5 + i * 0.25;
+  box(5.78, 0.055, 0.014, mat('#65716b'), 0, 1.77, z);
+}
+const componentModels = [];
+COMPONENTS.forEach((definition, index) => {
+  const model = createComponentModel(definition);
+  const col = index % 4;
+  const row = Math.floor(index / 4);
+  model.position.set(-2.18 + col * 1.45, 1.98, 0.62 + row * 0.25);
+  model.scale.setScalar(definition.builder === 'resistor' || definition.builder === 'diode' || definition.builder === 'fuse' ? 0.78 : 0.82);
+  scene.add(model);
+  componentModels.push(model);
+});
+
+// Component selection is shared by the 3D tray, the inventory and the specification card.
+let selectedComponent = COMPONENTS[0];
+function selectComponent(definition) {
+  selectedComponent = definition;
+  document.querySelector('#component-name').textContent = definition.name;
+  document.querySelector('#component-subtitle').textContent = definition.family + ' · ' + definition.package;
+  document.querySelector('#component-code').textContent = definition.id;
+  document.querySelector('#component-specs').innerHTML = definition.specs.map(([label, value]) =>
+    '<div><small>' + label + '</small><b>' + value + '</b></div>').join('');
+  document.querySelector('#component-visual').innerHTML =
+    '<div class="component-visual-copy"><strong>' + definition.id + '</strong><span>' +
+    definition.package + '</span><small>' + definition.note + '</small></div>';
+}
+selectComponent(selectedComponent);
+
 // Camera orbit controls without an extra dependency.
 let dragging = false, lastX = 0, lastY = 0;
 let theta = Math.atan2(camera.position.x, camera.position.z);
@@ -200,25 +238,49 @@ canvas.addEventListener('pointermove', e => {
   phi -= (e.clientY - lastY) * 0.004;
   lastX = e.clientX; lastY = e.clientY; updateCamera();
 });
-canvas.addEventListener('pointerup', () => dragging = false);
+let pointerDownAt = { x: 0, y: 0 };
+canvas.addEventListener('pointerdown', e => { pointerDownAt = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerup', e => {
+  dragging = false;
+  if (Math.hypot(e.clientX - pointerDownAt.x, e.clientY - pointerDownAt.y) > 6) return;
+  const bounds = canvas.getBoundingClientRect();
+  const pointer = new THREE.Vector2(
+    ((e.clientX - bounds.left) / bounds.width) * 2 - 1,
+    -((e.clientY - bounds.top) / bounds.height) * 2 + 1
+  );
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(componentModels, true)[0];
+  if (!hit) return;
+  let object = hit.object;
+  while (object && !object.userData.componentId) object = object.parent;
+  if (object?.userData.componentDefinition) {
+    selectComponent(object.userData.componentDefinition);
+    showToast('Selecionado: ' + object.userData.componentDefinition.name);
+  }
+});
 canvas.addEventListener('pointercancel', () => dragging = false);
 canvas.addEventListener('wheel', e => { radius += e.deltaY * 0.008; updateCamera(); }, { passive: true });
 updateCamera();
 
-const inventory = [
-  { name: 'Resistor axial 220 Ω', type: 'Passivo · THT', qty: 12, value: 'R$ 0,08', code: 'R-220' },
-  { name: 'Capacitor eletrolítico 100 µF', type: 'Passivo · Radial', qty: 6, value: 'R$ 0,35', code: 'C-100U' },
-  { name: 'Transistor NPN BC547', type: 'Semicondutor · TO-92', qty: 4, value: 'R$ 0,22', code: 'Q-BC547' },
-  { name: 'LED vermelho 5 mm', type: 'Optoeletrônico · THT', qty: 8, value: 'R$ 0,12', code: 'D-LED-R' },
-  { name: 'Protoboard 400 pontos', type: 'Plataforma de montagem', qty: 1, value: 'R$ 8,90', code: 'BRD-400' }
-];
+const inventory = COMPONENTS;
 const list = document.querySelector('#inventory-list');
 list.innerHTML = inventory.map((item, index) => `
-  <article class="inventory-item">
-    <div class="item-icon icon-${index}">${['R','C','Q','D','▦'][index]}</div>
-    <div class="item-copy"><strong>${item.name}</strong><small>${item.type} · ${item.code}</small></div>
-    <div class="item-qty"><b>${item.qty}×</b><small>${item.value}</small></div>
-  </article>`).join('');
+  <button class="inventory-item" data-component-id="${item.id}" type="button">
+    <span class="item-icon icon-${index % 5}">${item.id.split('-')[0]}</span>
+    <span class="item-copy"><strong>${item.name}</strong><small>${item.family} · ${item.id}</small></span>
+    <span class="item-qty"><b>${item.qty}×</b><small>${item.price}</small></span>
+  </button>`).join('');
+list.querySelectorAll('[data-component-id]').forEach(button => {
+  button.addEventListener('click', () => {
+    const definition = COMPONENTS.find(item => item.id === button.dataset.componentId);
+    if (definition) {
+      selectComponent(definition);
+      closeDrawer();
+      showToast('Ficha selecionada: ' + definition.name);
+    }
+  });
+});
 
 const drawer = document.querySelector('#inventory-drawer');
 function openDrawer() { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); }
@@ -227,7 +289,7 @@ document.querySelector('#open-inventory').addEventListener('click', openDrawer);
 document.querySelector('#close-inventory').addEventListener('click', closeDrawer);
 document.querySelector('#focus-bench').addEventListener('click', () => { target.set(0, 1.4, 0); radius = 8.5; theta = 0.55; phi = 0.9; updateCamera(); showToast('Bancada em foco'); });
 document.querySelector('#close-card').addEventListener('click', () => document.querySelector('#component-card').classList.toggle('minimized'));
-document.querySelector('#inspect-component').addEventListener('click', () => showToast('Ficha técnica completa: resistor de 220 Ω, tolerância de ±5%, potência nominal de 0,25 W.'));
+document.querySelector('#inspect-component').addEventListener('click', () => showToast(selectedComponent.note));
 function showToast(message) {
   const toast = document.querySelector('#toast');
   toast.textContent = message;
@@ -246,6 +308,7 @@ window.addEventListener('keydown', e => {
 function animate() {
   requestAnimationFrame(animate);
   resistor.rotation.y += 0.0015;
+  componentModels.forEach(model => { if (model.userData.componentId === selectedComponent.id) model.rotation.y += 0.0008; });
   renderer.render(scene, camera);
 }
 animate();
