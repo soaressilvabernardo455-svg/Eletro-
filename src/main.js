@@ -13,6 +13,7 @@ camera.position.set(7.2, 6.3, 9.5);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -204,6 +205,36 @@ COMPONENTS.slice(0, 24).forEach((definition, index) => {
 
 // Component selection is shared by the 3D tray, the inventory and the specification card.
 let selectedComponent = COMPONENTS[0];
+let missionStep = 0;
+const missionSteps = [
+  { title: 'Primeiro reconhecimento', copy: 'Selecione um resistor no inventário.', test: item => item.family.toLowerCase().includes('resistor') },
+  { title: 'Conhecendo a capacitância', copy: 'Agora selecione um capacitor.', test: item => item.family.toLowerCase().includes('capacitor') },
+  { title: 'Identificando semicondutores', copy: 'Por último, selecione um diodo ou transistor.', test: item => /diodo|semicondutor|transistor/i.test(item.family) }
+];
+function updateMission(item) {
+  const step = missionSteps[missionStep];
+  if (!step || !step.test(item)) return;
+  missionStep++;
+  const panel = document.querySelector('#mission-panel');
+  const title = document.querySelector('#mission-title');
+  const copy = document.querySelector('#mission-copy');
+  const progress = document.querySelector('#mission-progress');
+  const stepLabel = document.querySelector('#mission-step');
+  if (missionStep >= missionSteps.length) {
+    title.textContent = 'Treinamento concluído';
+    copy.textContent = 'Você identificou três famílias de componentes. Explore o catálogo livremente.';
+    stepLabel.textContent = '3 DE 3 · CONCLUÍDO';
+    progress.style.width = '100%';
+    panel.classList.add('mission-complete');
+    showToast('Treinamento concluído!');
+    return;
+  }
+  title.textContent = missionSteps[missionStep].title;
+  copy.textContent = missionSteps[missionStep].copy;
+  stepLabel.textContent = 'ETAPA ' + (missionStep + 1) + ' DE 3';
+  progress.style.width = (missionStep / 3 * 100) + '%';
+  showToast('Etapa concluída!');
+}
 let previewModel = null;
 function updatePreviewModel(definition) {
   if (previewModel) {
@@ -220,6 +251,7 @@ function updatePreviewModel(definition) {
 }
 function selectComponent(definition) {
   updatePreviewModel(definition);
+  updateMission(definition);
   selectedComponent = definition;
   document.querySelector('#component-name').textContent = definition.name;
   document.querySelector('#component-subtitle').textContent = definition.family + ' · ' + definition.package;
@@ -322,7 +354,7 @@ function openDrawer() { drawer.classList.add('open'); drawer.setAttribute('aria-
 function closeDrawer() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
 document.querySelector('#open-inventory').addEventListener('click', openDrawer);
 document.querySelector('#close-inventory').addEventListener('click', closeDrawer);
-document.querySelector('#focus-bench').addEventListener('click', () => { target.set(0, 1.4, 0); radius = 8.5; theta = 0.55; phi = 0.9; updateCamera(); showToast('Bancada em foco'); });
+document.querySelector('#focus-bench').addEventListener('click', () => { target.set(0, 1.4, 0); radius = 8.5; theta = 0.55; phi = 0.9; updateCamera(); document.querySelector('.welcome-panel').classList.add('welcome-dismissed'); document.querySelector('#mission-panel').classList.add('mission-visible'); showToast('Turno iniciado'); });
 document.querySelector('#close-card').addEventListener('click', () => document.querySelector('#component-card').classList.toggle('minimized'));
 document.querySelector('#inspect-component').addEventListener('click', () => showToast(selectedComponent.note));
 function showToast(message) {
@@ -349,7 +381,23 @@ function animate() {
 }
 animate();
 
+async function enableLandscape() {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+    await screen.orientation?.lock?.('landscape');
+  } catch (error) {
+    showToast('Gire o celular para a posição horizontal');
+  }
+  document.querySelector('#orientation-guard').classList.toggle('orientation-ready', innerWidth > innerHeight);
+}
+document.querySelector('#enable-landscape').addEventListener('click', enableLandscape);
+function updateOrientationGuard() {
+  document.querySelector('#orientation-guard').classList.toggle('orientation-ready', innerWidth > innerHeight);
+}
+updateOrientationGuard();
+addEventListener('orientationchange', updateOrientationGuard);
 addEventListener('resize', () => {
+  updateOrientationGuard();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
