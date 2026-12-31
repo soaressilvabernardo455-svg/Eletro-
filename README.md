@@ -4,11 +4,11 @@ Projeto independente de um simulador 3D de eletrônica. O objetivo é construir 
 
 ## Estado atual
 
-**Protótipo em expansão (0.2.0)**
+**Protótipo em expansão (0.3.0)**
 
 - Cena 3D de oficina com iluminação, sombras, bancada, prateleiras e ferramentas cenográficas.
 - Protoboard 3D inicial com matriz de furos visíveis.
-- Catálogo com 126 referências de componentes, incluindo 24 modelos de demonstração na bancada e pré-visualização 3D individual para cada item selecionado: resistor, capacitores eletrolítico e cerâmico, LED, diodo 1N4007, transistores TO-92 e TO-220, CI DIP-8, botão tátil, potenciômetro, buzzer, fusível, indutor, cristal, relé, NTC, LDR, sensor ultrassônico, placa ESP32, optoacoplador PC817, display de 7 segmentos, borne e regulador 7805.
+- Catálogo com mais de 150 referências de componentes, incluindo 24 modelos de demonstração na bancada e pré-visualização 3D individual para cada item selecionado: resistor, capacitores eletrolítico e cerâmico, LED, diodo 1N4007, transistores TO-92 e TO-220, CI DIP-8, botão tátil, potenciômetro, buzzer, fusível, indutor, cristal, relé, NTC, LDR, sensor ultrassônico, placa ESP32, optoacoplador PC817, display de 7 segmentos, borne e regulador 7805.
 - Modelos com corpos, terminais, faixas, topo estampado, abas metálicas e outros detalhes visuais característicos dos encapsulamentos.
 - Fichas de componente com família, encapsulamento, identificador, valores e observações técnicas.
 - Variedades de valores de resistores e capacitores, cores e diâmetros de LEDs, diodos, transistores, MOSFETs, CIs, sensores, chaves, potenciômetros, relés e outros.
@@ -16,7 +16,9 @@ Projeto independente de um simulador 3D de eletrônica. O objetivo é construir 
 - Seleção de componentes clicando nos modelos 3D ou no inventário; a ficha acompanha a seleção.
 - Inventário demonstrativo ligado ao catálogo, com quantidades e preços ilustrativos.
 - Câmera com rotação por arraste e zoom pela roda do mouse ou gesto equivalente.
-- Interface adaptável a telas menores.
+- Interface redesenhada para paisagem em celulares, com aviso de rotação e tentativa de bloqueio de orientação após ação do jogador.
+- Tutorial inicial de três etapas para reconhecer resistor, capacitor e semicondutor.
+- Layout compacto para celulares em paisagem, com painel de missão e inventário otimizado.
 
 > Esta versão é uma fundação visual e interativa. A simulação elétrica real, a conectividade da protoboard e o editor de circuitos ainda serão implementados; não são simulados nesta etapa.
 
