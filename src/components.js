@@ -221,6 +221,35 @@ function dipPackage(g, pins = 14) {
   }
 }
 function relay12(g) { relay(g); box(g, [0.18, 0.035, 0.035], M('#d6d8d4'), [0, 0.245, 0.18]); }
+function reedSwitch(g) {
+  cyl(g, 0.055, 0.46, M('#d9e2df', 0.16, 0.1), [0, 0.05, 0], [Math.PI / 2, 0, 0]);
+  for (const z of [-0.28, 0.28]) cyl(g, 0.012, 0.24, lead, [0, 0.05, z], [Math.PI / 2, 0, 0], 10);
+  box(g, [0.018, 0.012, 0.16], silver, [0, 0.05, 0]);
+}
+function irReceiver(g) {
+  const body = mesh(new THREE.SphereGeometry(0.13, 20, 16), M('#182126', 0.2), g, [0, 0.12, 0]);
+  body.scale.set(1, 1.1, 0.65);
+  box(g, [0.2, 0.12, 0.08], M('#20272b'), [0, 0.04, 0.04]);
+  for (const x of [-0.07, 0, 0.07]) pin(g, x, 0, 0.24, -0.12);
+}
+function switchSlide(g) {
+  box(g, [0.34, 0.15, 0.24], M('#22282b'), [0, 0.04, 0]);
+  box(g, [0.13, 0.12, 0.13], M('#c0c8c6', 0.3, 0.6), [0, 0.16, 0]);
+  for (const x of [-0.1, 0, 0.1]) pin(g, x, 0.08, 0.2, -0.1);
+}
+function dipSwitch(g) {
+  box(g, [0.42, 0.14, 0.22], M('#242a2d'), [0, 0.04, 0]);
+  for (let i=0;i<4;i++) {
+    box(g, [0.065,0.08,0.1], M('#d4d9d5'), [-0.15+i*0.1,0.15,0]);
+    box(g, [0.04,0.04,0.07], M('#c6e36a'), [-0.15+i*0.1,0.21,0]);
+  }
+  for (let x of [-0.15,-0.05,0.05,0.15]) pin(g,x,0.1,0.16,-0.08);
+}
+function imuModule(g) {
+  box(g,[0.52,0.035,0.52],pcb,[0,0.03,0]);
+  box(g,[0.2,0.1,0.2],M('#252c30'),[0,0.1,0]);
+  for(let i=0;i<4;i++) pin(g,-0.18+i*0.12,0.18,0.2,-0.08);
+}
 function dhtSensor(g) {
   box(g, [0.34, 0.45, 0.22], M('#e5e8e2'), [0, 0.08, 0]);
   for (let i = -2; i <= 2; i++) box(g, [0.025, 0.22, 0.015], M('#a6b1ad'), [i * 0.055, 0.08, 0.116]);
@@ -241,13 +270,21 @@ const builders = {
   resistor, electrolytic, ceramicCap, ledRed: g => led(g, '#d93436'), diode, to92, to220, dip8, tactile,
   potentiometer, buzzer, fuse, inductor, crystal, relay, thermistor, ldr, ultrasonic, esp32, dip4,
   sevenSegment, terminalBlock, regulator,
-  resistor1k: g => resistorBands(g, ['#8c4b2d','#a52a2a','#b52d32','#c6a34b']),
-  resistor10k: g => resistorBands(g, ['#a52a2a','#b52d32','#b52d32','#c6a34b']),
-  resistor100k: g => resistorBands(g, ['#8b5b35','#b52d32','#b52d32','#c6a34b']),
-  resistor1m: g => resistorBands(g, ['#8b5b35','#202020','#b52d32','#c6a34b']),
-  resistor470: g => resistorBands(g, ['#c6a34b','#8b5b35','#b52d32','#c6a34b']),
-  resistor330: g => resistorBands(g, ['#d87935','#b52d32','#b52d32','#c6a34b']),
-  resistor100: g => resistorBands(g, ['#8b5b35','#202020','#b52d32','#c6a34b']),
+  resistor2k2: g => resistorBands(g, ['#b52d32','#b52d32','#b52d32','#c6a34b']),
+  resistor4k7: g => resistorBands(g, ['#e4c342','#7955a5','#b52d32','#c6a34b']),
+  resistor22k: g => resistorBands(g, ['#b52d32','#b52d32','#e58a32','#c6a34b']),
+  resistor47k: g => resistorBands(g, ['#e4c342','#7955a5','#e58a32','#c6a34b']),
+  resistor220k: g => resistorBands(g, ['#b52d32','#b52d32','#e4c342','#c6a34b']),
+  resistor470k: g => resistorBands(g, ['#e4c342','#7955a5','#e4c342','#c6a34b']),
+  resistor2m2: g => resistorBands(g, ['#b52d32','#b52d32','#4a9b58','#c6a34b']),
+  resistor0r22: g => resistorBands(g, ['#b52d32','#b52d32','#bfc5c6','#c6a34b']),
+  resistor1k: g => resistorBands(g, ['#8b5b35','#202020','#b52d32','#c6a34b']),
+  resistor10k: g => resistorBands(g, ['#8b5b35','#202020','#e58a32','#c6a34b']),
+  resistor100k: g => resistorBands(g, ['#8b5b35','#202020','#e4c342','#c6a34b']),
+  resistor1m: g => resistorBands(g, ['#8b5b35','#202020','#4a9b58','#c6a34b']),
+  resistor470: g => resistorBands(g, ['#e4c342','#7955a5','#8b5b35','#c6a34b']),
+  resistor330: g => resistorBands(g, ['#d87935','#d87935','#8b5b35','#c6a34b']),
+  resistor100: g => resistorBands(g, ['#8b5b35','#202020','#8b5b35','#c6a34b']),
   resistor1r: g => resistorBands(g, ['#8b5b35','#202020','#c6a34b','#c6a34b']),
   cap10u: g => electrolyticVariant(g, '#273d62', 0.78),
   cap47u: g => electrolyticVariant(g, '#254a39', 0.86),
@@ -261,7 +298,7 @@ const builders = {
   ledGreen: g => pushLed(g, '#42b96a'),
   ledYellow: g => pushLed(g, '#e7c744'),
   ledWhite: g => pushLed(g, '#e5e8dc'),
-  ledRgb: g => { led(g, '#d93436'); },
+  ledRgb: g => { mesh(new THREE.SphereGeometry(0.11,24,18), M('#e4e8e1',0.15), g,[0,0.12,0]); cyl(g,0.105,0.12,M('#c4c7bd',0.4,0.4),[0,0.015,0]); for(const x of [-0.06,-0.02,0.02,0.06]) pin(g,x,0,0.25,-0.14); for(const [x,c] of [[-0.045,'#d93436'],[0,'#42b96a'],[0.045,'#3285e6']]) mesh(new THREE.SphereGeometry(0.025,10,8),M(c),g,[x,0.1,0]); },
   diode4148: g => diode(g),
   schottky: g => diode(g),
   zener: g => diode(g),
@@ -283,7 +320,7 @@ const builders = {
   crystal8m: g => crystal(g),
   crystal12m: g => crystal(g),
   crystal20m: g => crystal(g),
-  relay12, dhtSensor, pirSensor, hallSensor
+  relay12, dhtSensor, pirSensor, hallSensor, reedSwitch, irReceiver, switchSlide, dipSwitch, imuModule
 };
 
 export const COMPONENTS = [
@@ -371,14 +408,14 @@ const VARIANTS = [
   ['S-LDR10','Fotoresistor LDR 10 mm','Resistência variável','Luz incidente','Disco 10 mm','ldr']
 ];
 const MORE_VARIANTS = [
-  ['R-2K2','Resistor axial 2,2 kΩ','2,2 kΩ','±5%','¼ W','resistor1k'],
-  ['R-4K7','Resistor axial 4,7 kΩ','4,7 kΩ','±5%','¼ W','resistor1k'],
-  ['R-22K','Resistor axial 22 kΩ','22 kΩ','±5%','¼ W','resistor10k'],
-  ['R-47K','Resistor axial 47 kΩ','47 kΩ','±5%','¼ W','resistor10k'],
-  ['R-220K','Resistor axial 220 kΩ','220 kΩ','±5%','¼ W','resistor100k'],
-  ['R-470K','Resistor axial 470 kΩ','470 kΩ','±5%','¼ W','resistor100k'],
-  ['R-2M2','Resistor axial 2,2 MΩ','2,2 MΩ','±5%','¼ W','resistor1m'],
-  ['R-0R22','Resistor axial 0,22 Ω','0,22 Ω','±5%','¼ W','resistor1r'],
+  ['R-2K2','Resistor axial 2,2 kΩ','2,2 kΩ','±5%','¼ W','resistor2k2'],
+  ['R-4K7','Resistor axial 4,7 kΩ','4,7 kΩ','±5%','¼ W','resistor4k7'],
+  ['R-22K','Resistor axial 22 kΩ','22 kΩ','±5%','¼ W','resistor22k'],
+  ['R-47K','Resistor axial 47 kΩ','47 kΩ','±5%','¼ W','resistor47k'],
+  ['R-220K','Resistor axial 220 kΩ','220 kΩ','±5%','¼ W','resistor220k'],
+  ['R-470K','Resistor axial 470 kΩ','470 kΩ','±5%','¼ W','resistor470k'],
+  ['R-2M2','Resistor axial 2,2 MΩ','2,2 MΩ','±5%','¼ W','resistor2m2'],
+  ['R-0R22','Resistor axial 0,22 Ω','0,22 Ω','±5%','¼ W','resistor0r22'],
   ['C-22U','Capacitor eletrolítico 22 µF','22 µF / 25 V','±20%','25 V','cap10u'],
   ['C-33U','Capacitor eletrolítico 33 µF','33 µF / 25 V','±20%','25 V','cap47u'],
   ['C-68U','Capacitor eletrolítico 68 µF','68 µF / 25 V','±20%','25 V','cap47u'],
@@ -411,13 +448,13 @@ const MORE_VARIANTS = [
   ['IC-STM32','Microcontrolador STM32F103','ARM Cortex-M3','Lógica 3,3 V','Módulo ilustrativo','esp32'],
   ['S-LM35','Sensor de temperatura LM35','10 mV/°C','Analógico','TO-92','to92'],
   ['S-DS18B20','Sensor digital DS18B20','Temperatura digital','1-Wire','TO-92','to92'],
-  ['S-REED','Chave magnética Reed','Contato magnético','Normalmente aberto (modelo comum)','Ampola de vidro','crystal'],
-  ['S-IR-RX','Receptor infravermelho 38 kHz','Demodulado','Saída digital','3 pinos','hallSensor'],
-  ['S-MPU6050','Módulo MPU-6050','Acelerômetro + giroscópio','I²C','Módulo PCB','ultrasonic'],
+  ['S-REED','Chave magnética Reed','Contato magnético','Normalmente aberto (modelo comum)','Ampola de vidro','reedSwitch'],
+  ['S-IR-RX','Receptor infravermelho 38 kHz','Demodulado','Saída digital','3 pinos','irReceiver'],
+  ['S-MPU6050','Módulo MPU-6050','Acelerômetro + giroscópio','I²C','Módulo PCB','imuModule'],
   ['K-5V-SPDT','Relé SPDT 5 V','Bobina 5 V DC','1 reversível','PCB compacto','relay'],
   ['K-12V-SPDT','Relé SPDT 12 V','Bobina 12 V DC','1 reversível','PCB compacto','relay12'],
-  ['SW-SLIDE','Chave deslizante SPDT','Liga/desliga comutador','3 terminais','THT','tactile'],
-  ['SW-DIP4','Chave DIP de 4 posições','4 interruptores','Configuração manual','DIP switch','dip4'],
+  ['SW-SLIDE','Chave deslizante SPDT','Liga/desliga comutador','3 terminais','THT','switchSlide'],
+  ['SW-DIP4','Chave DIP de 4 posições','4 interruptores','Configuração manual','DIP switch','dipSwitch'],
   ['RV-50K','Potenciômetro 50 kΩ','50 kΩ linear','3 terminais','Rotativo THT','pot100k'],
   ['TR-100K','Trimpot 100 kΩ','100 kΩ ajustável','3 terminais','PCB','trimpot']
 ];
